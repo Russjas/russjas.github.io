@@ -1,0 +1,1061 @@
+---
+title: CoreSpecViewer; key concepts for geologists
+language:
+  section-title-footnotes: "Sources"
+lightbox: true
+---
+
+This primer covers some of the concepts a geologist needs to use [CoreSpecViewer](https://github.com/Russjas/CoreSpecViewer) and read its outputs safely.  
+
+These explanations are neither comprehensive nor authoritative, and I would always recommend further reading of published literature.  
+
+Unfamiliar terms are listed in the [Glossary](#glossary).
+
+Default values quoted in these documents come from the app's source code (`app/config.py` and `app/spectral_ops/`) as of December 2026. Settings can be changed in the app, so check the Settings dialog for the values actually used on a project.
+
+The CoreSpecViewer design philosophy assumed this flavour of workflow: 
+
+![CoreSpecViewer conceptual workflow](concepts-ims/Workflow-Diagram.webp){fig-align="center" width=80%}  
+
+# Concepts  
+*Hyperspectral concepts*  
+[Hyperspectral images and what the sensors can see](#hyperspectral-images-and-what-the-sensors-can-see)  
+[Absorption features](#absorption-features)  
+[Spectral resolution and band spacing](#spectral-resolution-and-band-spacing)  
+[Signal and noise](#signal-and-noise)  
+[Mixed pixels](#mixed-pixels)  
+  
+*Pre-processing concepts*    
+[Reflectance correction](#reflectance-correction)  
+[Smoothing](#smoothing)  
+[Continuum removal and absorption depth](#continuum-removal-and-absorption-depth)  
+[Masking](#masking)  
+[Unwrapping and depth registration](#unwrapping-and-depth-registration)  
+[ENVI format and Lumo folder structure](#envi-format-and-lumo-folder-structure)  
+
+*Processing and interpretation concepts*  
+[False colour images](#false-colour-images)  
+[Minimum-wavelength feature mapping](#minimum-wavelength-feature-mapping)  
+[Spectral libraries and collections](#spectral-libraries-and-collections)   
+[Library matching and winner-takes-all](#library-matching-and-winner-takes-all)  
+[K-means clustering](#k-means-clustering)  
+[Band maths and indices](#band-maths-and-indices)  
+[Missing, masked and unclassified data](#missing-masked-and-unclassified-data)  
+  
+*Downhole concepts*  
+[The CoreSpecViewer downhole dataset](#the-corespecviewer-downhole-dataset)  
+[Downhole resampling](#downhole-resampling)  
+[What mineral fractions mean](#what-mineral-fractions-mean)  
+
+*CoreSpecViewer nuts and bolts*  
+[Data model](#data-model)  
+[Temporary versus saved products](#temporary-versus-saved-products)  
+[Archiving and reproducibility](#archiving-and-reproducibility)  
+
+# Hyperspectral concepts  
+## Hyperspectral images and what the sensors can see
+
+![The electromagnetic spectrum[^em-spectrum]](../CoreSpecViewer-practical-training/images/electromagnetic-spectrum.png){fig-align="center" width=80%}  
+  
+
+Hyperspectral images sample the electromagnetic spectrum across a much broader region than traditional visual light images, and a full spectrum is obtained for each pixel in the image.
+  
+![A hyperspectral cube[^hypercube]](../CoreSpecViewer-practical-training/images/hyperspectral-cube.png){fig-align="center" width=80%}
+
+A hyperspectral image stores a full reflectance spectrum in every pixel, so a single core-box scan is a three-dimensional "cube": two spatial dimensions plus a spectral dimension of a few hundred narrow wavelength bands. An ordinary photo records three broad bands (red, green, blue); a SWIR core scanner typically records around 250–290 bands, each roughly 6–10 nm wide.
+
+Typically, core scanners are push-broom [(line-scan)](https://en.wikipedia.org/wiki/Push_broom_scanner) cameras. The camera images one line across the tray at a time, spreading the light from each point into a spectrum on the detector. The tray moves under the camera and the lines are stacked into an image. Pixel size is set by camera optics and tray speed, commonly 0.5–1.5 mm on core.  
+  
+#### As a geologist, why do I care? 
+
+Minerals absorb light at wavelengths set by their chemistry and crystal structure.
+
+| Range | Wavelengths | Detects well |
+| --- | --- | --- | 
+| VNIR (visible to near-infrared) | \~400–1000 nm | Fe³⁺ and Fe²⁺ in oxides, hydroxides and some silicates; rare-earth elements | 
+| SWIR (short-wave infrared) | \~1000–2500 nm | OH, H₂O, CO₃, Al-OH, Mg-OH, Fe-OH, NH₄: micas, clays, chlorite, carbonates, sulfates, amphiboles, epidote, talc |
+| MWIR (mid-wave infrared) | \~2500–5000 nm | Stronger carbonate features, sulfates, some phosphates and silicate overtones |
+| LWIR/TIR (thermal infrared) | \~7000–14000 nm | Quartz, feldspars, garnet, pyroxene |
+  
+#### Interpretation considerations  
+
+Many important minerals are inactive or featureless in VNIR–SWIR: quartz, feldspars, most sulphides, magnetite and many anhydrous silicates. Sulphides and magnetite mainly darken the spectrum. A blank or "unclassified" result can therefore mean the rock is dominated by SWIR-inactive minerals, not that nothing is there. Quartz veins, sulphide zones and fresh granite often look "empty" on SWIR maps.
+
+#### In CoreSpecViewer  
+
+CoreSpecViewer was built to accept core-scanning data in ENVI files, either raw data and references or [pre-calculated reflectance](#reflectance-correction).  
+The sensor type is read from the ENVI header or file metadata during the first opening, and CoreSpecViewer will adjust the processing parameters to suit known sensors. The list of recognised sensors is not exhaustive, and you may need to manually set the parameters for your sensor.  
+  
+
+## Absorption features
+
+An absorption feature is a dip in a spectrum where a mineral has absorbed light instead of reflecting it. Features are the evidence behind every mineral identification in hyperspectral data, so it helps to know where they come from and what each part of one can tell you.
+
+### What causes them    
+
+| Process | What happens | Where it shows | Examples |
+| --- | --- | --- | --- |
+| Electronic | Light moves electrons between energy levels, mostly in metal ions | VNIR, and into the short end of the SWIR | Broad Fe²⁺ and Fe³⁺ features; narrow rare-earth features |
+| Vibrational | Light makes chemical bonds stretch and bend | SWIR, MWIR and LWIR | OH, H₂O and CO₃ features |
+
+The strongest vibrational absorptions are in the MWIR and LWIR. What we see in the SWIR are weaker overtones and combinations of them. A mineral needs the right kind of bond to show a SWIR feature, which is why quartz and feldspar do not.
+
+### What to look at    
+
+| Property | What it mostly reflects |
+| --- | --- |
+| **Position** (nm) | Which bond is absorbing, and which cations surround it. This is the most diagnostic property |
+| **Depth** | How strongly the light is absorbed. Affected by abundance, grain size, mixing and dark minerals |
+| **Width** | The type of absorption and how ordered the structure is. Electronic features are broad; well-ordered OH features are narrow |
+| **Shape** | Symmetry, shoulders and doublets. Often shows overlapping features or crystallinity |
+
+Small changes in position can record mineral chemistry (see [Minimum-wavelength feature mapping](#minimum-wavelength-feature-mapping)).
+
+### One feature is rarely enough    
+Many minerals share a feature, so minerals are identified by their combination of features. Positions here are approximate:
+
+| Mineral | Main features (nm) | What separates it |
+| --- | --- | --- |
+| White mica | 2200, 2350, 2440 | Single 2200 feature with weaker features at longer wavelengths |
+| Kaolinite | 2165 and 2205 | The doublet |
+| Chlorite | 2250 and 2340 | The two together |
+| Calcite | 2340 | No 2250 feature |
+| Water-bearing minerals | 1400 and 1900 | 1900 needs molecular water; 1400 can come from OH or water |
+
+A missing feature is evidence too. A 2340 nm feature without one at 2250 nm points away from chlorite.
+
+## Spectral resolution and band spacing
+
+Spectral resolution is how finely a sensor can separate one wavelength from another. It limits which features can be told apart, and how small a wavelength shift you should believe.
+
+### Two different numbers  
+
+- **Band spacing** is the distance between the centres of neighbouring bands.
+- **Band width** is the range of wavelengths each band collects, usually given as FWHM (full width at half maximum).
+
+They are not the same, and the width is often larger than the spacing. The bands then overlap, so neighbouring values are not fully independent. Adding more bands at the same width makes a smoother-looking curve, but does not reveal finer detail.
+
+### Why it matters  
+
+- **Narrow features are blurred.** A feature narrower than the band width is recorded as wider and shallower than it really is.
+- **Close features merge.** Two features need to be further apart than the band width to be separated reliably. The kaolinite doublet is the classic test.
+- **Smoothing adds to the blur.** The effective resolution after [smoothing](#smoothing) is coarser than the sensor's own.
+
+### How small a shift can I trust?  
+Fitting a curve through several bands gives a position between band centres, so a map can report shifts smaller than the band spacing. Whether they are real depends on the noise and on the sensor's wavelength calibration. Decimal places in a position value are not a measure of accuracy.
+
+A shift is more believable when it:
+
+- appears across many neighbouring pixels
+- follows the geology, not the scan direction or the box edges
+- is present in deep, clean features as well as weak ones
+
+### Comparing sensors    
+The same rock scanned on two instruments will not give identical spectra. Feature depths, and sometimes positions, will differ slightly. Be careful when joining datasets from different sensors, even where both are called SWIR.
+
+#### In CoreSpecViewer
+
+Wavelengths are read from the ENVI header. If band widths are in the header they are kept as metadata, but they are not used in any calculation. Library spectra are matched to the camera's bands by simple interpolation, which does not blur them to the camera's resolution. A sharp library feature can therefore look sharper than the same feature in your core. Spectra taken from your own core do not have this problem.
+
+## Signal and noise
+
+Every measured spectrum is the rock's real response plus some random error. The balance between them, the signal-to-noise ratio (SNR), decides whether a small feature can be believed.
+
+### Where noise comes from  
+
+- **The detector:** electronic noise is always present, even with the shutter closed.
+- **Low light:** dark rock, shadow and cracks return little light, so the same noise is a larger share of the signal.
+- **The ends of the range:** detector sensitivity and lamp output both fall off, so the first and last bands are the noisiest.
+
+Bright quartz and dark sulphide in the same tray can have very different SNR, even though they were scanned together.
+
+### Noise can look like a feature    
+Every spectrum has a lowest point, even one with no absorption. Continuum removal and curve fitting will find it and give it a position, whether or not it means anything. The risk is greatest in dark or featureless core.
+
+| A real feature | Noise |
+| --- | --- |
+| Spans several neighbouring bands | Often one or two bands wide |
+| Appears in neighbouring pixels | Speckled, with no pattern |
+| Sits at a sensible position for a mineral | Positions scattered across the whole search window |
+| Comes with the mineral's other features | Stands alone |
+
+### Random and systematic errors are different    
+Averaging reduces random noise by the square root of the number of spectra, so 100 similar pixels give about 10 times less noise than one. This is why region averages and downhole profiles look so much cleaner.
+
+Averaging does not remove systematic errors, such as a dirty white reference or poor wavelength calibration. These repeat in the same place every time, often as stripes along the tray, and can look convincingly real.
+
+#### In CoreSpecViewer
+
+CoreSpecViewer does not report an SNR. The tools for managing noise are the band trim, smoothing, the mask and the feature detection threshold. None of them replaces looking at the spectra, so double-click pixels in dark areas and patchy parts of a map before interpreting them.
+
+## Mixed pixels
+
+Most core pixels contain more than one mineral, so most spectra are mixtures. This limits every method that tries to give a pixel a single name or a single value.
+
+### Why pixels are mixed    
+A pixel of about 1 mm on core covers many grains in a fine-grained rock. Even in a coarse rock, a pixel may straddle a vein margin or a grain boundary. The measured spectrum is a combination of every mineral in that footprint.
+
+### Mixing is not linear    
+In an intimate mixture of fine grains, light scatters through several grains before returning. Dark or strongly absorbing minerals have an outsized effect: a few percent of a dark phase can suppress features from the rest. SWIR-inactive minerals (quartz, feldspar, sulphides) dilute the features of active ones without adding their own. The strength of a feature is therefore not a direct measure of how much of the mineral is present.
+
+### What this does to your results  
+
+- **Feature positions blend.** Two overlapping absorptions can give a minimum that matches neither mineral.
+- **Library matches pick one winner.** The label is the closest single reference, and the other minerals in the pixel are not reported.
+- **Inactive minerals go unseen.** A pixel that is 80% quartz and 20% sericite can look like white mica.
+
+### Only the surface is measured    
+The scan sees only the top of the core. Weathering, drilling mud, saw marks, moisture and oxidation change spectra without reflecting the rock's bulk composition. Wet core shows enhanced water features near 1400 and 1900 nm.
+
+
+# Pre-Processing  
+
+## Reflectance correction
+
+Reflectance is the fraction of incoming light a surface returns at each wavelength, and it is the only quantity that can be compared between scans, instruments and spectral libraries. The camera does not measure reflectance directly. It records raw digital numbers that mix the rock's response with the lamp spectrum, detector sensitivity and electronic noise.
+
+**Reflectance correction.** Two reference frames are captured with each scan:
+
+- **White reference:** a calibrated panel of near-100% reflectance (usually Spectralon), recording what "all light returned" looks like.
+- **Dark reference:** a frame with the shutter closed, recording the detector's signal with no light.
+
+CoreSpecViewer converts each pixel using:
+
+$$
+R = \frac{\text{data} - {\text{dark}}}{{\text{white}} - {\text{dark}}} \times 100
+$$
+
+![Reflectance corrected pixel spectrum](../CoreSpecViewer-practical-training/images/pixel-data.webp){fig-align="center" width=80%} 
+  
+The white and dark frames are averaged along the scan direction, giving one reference value per detector column and band. Negative results are set to 0. **Reflectance is stored in percent (0–100), not as a fraction (0–1).** This matters when exporting spectra to other software and for [continuum removal](#continuum-removal-and-absorption-depth).
+
+Detector sensitivity falls at the ends of each sensor's range, so the outer bands are noisier. It is best practice to clip these bands before further processing.   
+
+#### What can go wrong?
+
+- **Saturation:** very bright surfaces (white quartz, calcite, wet core with glare) can exceed the detector's range and clip the spectrum flat.
+- **Shadows and cracks:** low signal gives noisy spectra that can fall below the dark level.
+- **Bad references:** a dirty, scratched or shadowed white panel biases every pixel in the affected columns, producing stripes along the tray.
+- **Illumination geometry:** broken or rounded core surfaces reflect differently from flat sawn faces, changing brightness but not absorption positions.
+
+Errors here carry through every later step, so it is worth checking a few spectra before processing a whole hole.
+
+#### In CoreSpecViewer
+
+CoreSpecViewer handles this in the background when you load a scan. The reflectance correction is performed using the references provided.  
+
+CoreSpecViewer trims a fixed number of bands by sensor type - if it is a recognised sensor. The Specim SWIR3 default keeps bands 13 to 262; the MWIR (FX50) default keeps 5 to 142; FENIX drops 20 at each end. These are editable in Settings. If the sensor is not recognised, the first and last 5 bands are clipped - you might be better checking your signal to noise per band for your sensor and manually setting the trim in CoreSpecViewer.  
+
+## Smoothing
+
+![Smoothing methods](concepts-ims/Smoothing.webp){fig-align="center" width=80%}  
+
+CoreSpecViewer smooths every spectrum with a Savitzky–Golay filter before continuum removal, reducing band-to-band noise while keeping the shape of absorption features. Every feature map, match and cluster is calculated from this smoothed data (the `savgol` dataset), so the smoothing settings affect all results.
+
+A window of neighbouring bands slides along the spectrum. At each position, a low-order polynomial is fitted through the bands in the window and the centre value is replaced by the fitted value. Unlike a simple running average, this preserves the depth and position of features better because a curve, not a flat line, is fitted.
+
+**The two settings.**
+
+| Setting | Default | Larger value | Smaller value |
+| --- | --- | --- | --- |
+| Window (bands, odd number) | 11 | Smoother, but narrow features become shallower and wider | Keeps detail, more noise |
+| Polynomial order | 2 | Follows sharp features more closely, removes less noise | Stronger smoothing |
+
+With SWIR band spacing of about 6 nm, an 11-band window spans roughly 60 nm. That is comparable to the width of many SWIR features. As can be seen in the image, there are many many methods to smooth data. If there is a strong need for a different method, this *could* be implemented in CoreSpecViewer.
+
+**What to watch for.**
+
+- **Narrow features:** the kaolinite doublet (about 2165 and 2205 nm) and the 2160W feature are narrow and can be blurred together by a wide window, weakening the distinction between kaolinite and other Al-OH minerals.
+- **Depth reduction:** heavier smoothing slightly reduces feature depth, so changing settings mid-project makes depths inconsistent.
+- **Edge effects:** the filter behaves less well at the ends of the spectrum, another reason edge bands are trimmed.
+- **Noisy data:** dark or low-signal core may need a slightly wider window; check by comparing raw and smoothed spectra.
+
+**Good practice.** Choose settings once at the start of a project and keep them for every hole. Record them alongside results. CoreSpecViewer saves processing parameters in each box's metadata.
+
+## Continuum removal and absorption depth
+
+Continuum removal, sometimes referred to as Convex Hull Quotient, strips out a spectrum's overall brightness and slope so that individual absorption features can be measured and compared on a common baseline. Without it, a dark rock and a bright rock with the same mineral look very different, and a sloping background shifts apparent feature positions.
+
+![Continuum-removed pixel spectrum](../CoreSpecViewer-practical-training/images/CR-pixel.webp){fig-align="center" width=80%} 
+
+Picture stretching a rubber band over the top of the spectrum. The band touches the local high points and forms the convex hull, or spectral continuum. Each reflectance value is divided by the hull at that wavelength. The result is 1.0 wherever the spectrum touches the hull and below 1.0 inside absorption features. 
+
+#### Absorption depth  
+Depth is how far a feature dips below the hull, conventionally:
+
+$$
+D = 1 - \frac{R_{\text{feature}}}{R_{\text{continuum}}}
+$$
+
+A depth of 0.2 means the spectrum at the feature minimum is 20% below the hull. Depth rises with the amount of the absorbing mineral, but also with grain size, crystallinity and how much SWIR-inactive or dark material dilutes it.
+
+#### Limitations of continuum removal  
+
+The hull depends on the wavelength range used. Broad overlapping features (for example the 1900 nm water feature next to 2200 nm) can pull the hull down and make neighbouring features look shallower. Library spectra are continuum-removed the same way before [library matching](#library-matching-and-winner-takes-all).
+
+#### In CoreSpecViewer  
+
+CoreSpecViewer calculates the continuum removed full image, after smoothing, when processing from raw. The image is then cached on disc, as the `savgol_cr` dataset, for memmap access during further processing. [This post](../../notes/hyperspectra-data-big.qmd) discusses disk caching in more detail.  
+
+##### The CoreSpecViewer depth scale   
+The app deliberately pins version 0.2 of the `gfit` library, which shifts each spectrum to a positive minimum before dividing by the hull. Newer versions divide the raw signal and give true band depths. Because reflectance is stored in percent, the difference is large: on the project's test data, CoreSpecViewer depths are internally consistent, but different from the true band depth. The feature detection threshold (default 0.1) is calibrated to this scale.
+
+What this means in practice:
+
+- Depths are consistent **within** CoreSpecViewer and can be compared between boxes and holes processed with it.
+- Depths are **not** comparable with TSG, hylite[^hylite], ENVI or published band-depth values.
+- Absorption **positions** are unaffected; only the depth scale differs.
+- If the library version is ever upgraded, all previously saved depth maps change scale.
+
+CoreSpecViewer applies this to every pixel after smoothing, saving the result as the `savgol_cr` dataset.
+  
+## Masking
+
+A mask marks which pixels are core and which are not, and every statistic, map and downhole log in CoreSpecViewer is calculated only from unmasked core pixels. A poor mask puts core box, labels and shadows into your mineral fractions and breaks depth registration.
+
+**What should be masked.**
+
+- Any visible core box, sides, base etc
+- Depth blocks, spacers, labels and tags
+- Empty gaps from core loss or removed samples
+- Deep shadows and cracks where the signal is too low to trust
+- Optionally, rubble or crushed zones that should not be registered to depth
+
+In the app, a masked pixel has the value 1 and a core pixel 0. Masked pixels show as blank in maps.
+
+#### Masking tools  
+
+Masking is one of the more time consuming pre-processing operations. There are numerous methods to automate this, but they all require inspection and correction to a greater or lesser degree. 
+
+CoreSpecViewer offers several ways to build a mask, usually used in combination:
+
+| Tool | What it does | Best for |
+| --- | --- | --- |
+| New mask / Enhance mask | Click a pixel; every pixel whose spectrum correlates with it is masked | Box and labels, which have distinctive spectra |
+| Mask region | Drag a rectangle | Box ends, labels in a fixed position |
+| Freehand mask | Draw a polygon; mask inside or outside it | Irregular gaps, rubble |
+| Mask line | Add a vertical line | Separating touching core rows |
+| Despeckle | Removes isolated masked or unmasked specks | Cleaning up after correlation masking |
+| Improve | Heuristic clean-up along core rows | Straightening ragged row edges |
+
+
+::: {layout-nrow=4}
+![RGB image](concepts-ims/RGB.webp)
+
+![Mask produced by pixel correlation](concepts-ims/mask_correlation.jpg)
+
+![Mask produced by multiple techniques](concepts-ims/mask_multi_tool.jpg)
+
+![Fully freehand mask](concepts-ims/mask_freehand.jpg)
+::: 
+
+
+The correlation tools are the fastest start. The tray material is usually spectrally uniform, 
+so one click on the tray masks most of it.
+
+#### Does it matter if my mask isn't perfect?  
+
+Yes, and no. A few dark pixels in a crack, or some unmasked core box aren't going to ruin your interpretation completely, but;
+
+After masking, "Calc stats" finds each connected block of core ([Unwrapping and depth registration](#unwrapping-and-depth-registration)). If two core rows touch in the mask, they are treated as one piece and unwrapping fails or misorders them. If a row is broken by a spurious masked line, it splits into extra pieces. Small pieces below a minimum width (10 pixels) and area (300 pixels) are ignored by default.
+
+Mask generously at the edges of core rows, where the curved surface of whole core gives poor spectra. Check the unwrap preview before running hole-wide steps. Save the mask: it is reused for every derived product.
+
+
+## Unwrapping and depth registration
+
+Unwrapping turns the several rows of core in a tray into one continuous strip, and depth registration assigns a downhole depth to every row of that strip. Together they convert a box photograph into a log, and an error here shifts every downhole result.
+
+### How unwrapping works  
+
+1. The mask (see [Masking](#masking)) is eroded and the connected blocks of core are found ("Calc stats" buttons).
+2. Each block is assigned to a lane, meaning one physical row of the tray.
+3. Lanes are put in reading order using the box convention.
+4. Lanes are stacked end to end into a single strip.
+
+Pieces lying side by side in the same lane keep their relative positions and share the same depths. Only rows that contain core are kept, so a gap across the full width of a lane is closed up in the unwrapped strip. To keep the missing depth in the log, place a depth anchor on the core at each edge of the gap (see [Depth registration](#depth-registration)).
+
+### The box reading convention   
+
+In my experience, core is typically laid out left to right top to bottom, when facing the long edge of the box, with the core box label 
+on the left. This is only a convention, and I can find very little documentation of it: [The Missouri Departmentment of Transport,](https://epg.modot.org/documents/321_Corebox.pdf) does document it but I haven't seen any other documentation. 
+
+**This convention is not universal,** and CoreSpecViewer exposes a number of alternative conventions to unwrap:
+
+
+| Setting | Lane order | Direction within a lane |
+| --- | --- | --- |
+| rl\_tb (default) | Right to left | Top to bottom |
+| lr\_tb | Left to right | Top to bottom |
+| rl\_bt | Right to left | Bottom to top |
+| lr\_bt | Left to right | Bottom to top |
+
+Here "lanes" are the core rows as they appear in the scanned image, which depends on how the tray was placed on the scanner. A wrong convention reverses or scrambles depth within every box, so check it against a box with a clear marker such as a depth block or distinctive vein.
+
+### Depth registration    
+
+Each box must carry four mandatory metadata fields: hole ID, box number, start depth and end depth. Depths are spread along the unwrapped strip between the start and end depth. Depth anchors refine this: click a point in the image (for example a depth block reading) and enter its depth, and the app pins that position.
+
+### Sources of depth error
+
+- **Core loss and gaps:** if gaps are masked but not recorded, the remaining core is stretched to fill the box's depth range.
+- **Rubble and spacers:** broken zones packed loosely take more tray length per metre than solid core.
+- **Metadata errors:** a mistyped start or end depth offsets the whole box.
+- **Lane order:** a wrong convention or merged lanes.
+- **Lane assignment:** number of lanes and lane membership are auto-detected, and may be incorrect.
+- **Scan Orientation:** the box may have been scanned by the operator in an unusual orientation.  
+
+Anchors at depth blocks are the main defence. Expect depth accuracy of centimetres to decimetres, not millimetres, unless the box is well anchored.
+
+
+### The core profile dataset  
+
+The unwrapping and depth registion of each box allows a full hole profile dataset to be generated. This dataset allows hole-wide operations and visualisations.  
+
+![How a box is reduced to a depth profile](concepts-ims/Downhole_profile.png){fig-align="center" width=80%}  
+
+The per-box profile is generated as in the image, with the boxes in the hole concatenated to form the full hole profile.
+
+## ENVI format and Lumo folder structure  
+  
+### The ENVI format  
+The ENVI file format is the default for core-scanning data. It began as the native file format of the Environment for Visualising Images (ENVI) software. The simple nature of the file type suited hyperspectral cubes derived from remote sensing projects and the core scanning industry inherited the format.  
+
+The format is owned by NV5 Geospatial, but it is well documented and many open source python libraries support IO, including the widely used [GDAL](https://gdal.org/en/stable/drivers/raster/envi.html) and [Spectral Python](https://www.spectralpython.net/fileio.html). [*hylite*](https://github.com/hifexplo/hylite) also natively supports ENVI through NumPy.
+
+The ENVI format is a file pair:  
+  
+- **`.hdr` (header):** a small plain-text file you can open in Notepad. It lists image size (samples, lines, bands), data type, byte order, interleave (how pixels and bands are ordered on disk) and the wavelength of each band. [Documented here](https://www.nv5geospatialsoftware.com/docs/enviheaderfiles.html).  
+  
+- **`.raw` (or `.dat`, `.img`):** the binary image data itself, often several gigabytes per box. It cannot be read without the header. It is [documented here](https://www.nv5geospatialsoftware.com/docs/ENVIImageFiles.html).
+
+The ENVI format allows custom fields in the header, and many core-scans use this to include crucial metadata such as hole name, box number and depths. CoreSpecViewer will check the header for these fields before looking at any metadata file.
+The header is often the only source of the wavelength or FWHM list, it can be problematic if they are missing or incorrect.
+
+### The Lumo folder layout    
+
+CoreSpecViewer was designed and built around data acquired on a Specim SisuRock instrument driven by the Lumo acquisition software. As such, the main file discovery path expects the Lumo output structure.  
+  
+For a scan with ID `BOX_0042`, the Lumo structure would be:
+```
+BOX_0042/
+├── capture/
+│   ├── BOX_0042.hdr            image header
+│   ├── BOX_0042.raw            image data
+│   ├── WHITEREF_BOX_0042.hdr   white reference
+│   ├── WHITEREF_BOX_0042.raw
+│   ├── DARKREF_BOX_0042.hdr    dark reference
+│   └── DARKREF_BOX_0042.raw
+└── metadata/
+    └── BOX_0042.xml            hole, box and depth information
+```
+
+Lumo also writes `.log` files, which are useful but not essential. The XML metadata supplies the hole ID, box number and depths needed for [depth registration](#unwrapping-and-depth-registration). These are mandatory metadata fields, and if CoreSpecViewer cant find them it will ask you to enter tham. For batch processing ("Process Raw Multibox"), the app searches a parent folder for every scan folder and skips the `capture`, `metadata` and `calibrations` subfolders.
+
+### Non Lumo data    
+Pre-calculated reflectance from other software can be loaded as a generic ENVI file. FENIX data is recognised by its sensor name. Other systems, such as HyLogger and Corescan, are not yet directly supported.
+
+### What CoreSpecViewer writes    
+Processed boxes are saved as a folder of files sharing the box's name, one per product: `.npy` arrays for cubes and maps, `.npz` for masked maps, `.json` for metadata and legends, `.jpg` thumbnails. For example, `BOX_0042_savgol.npy` is the smoothed cube and `BOX_0042_mask.npy` the mask. Large `.npy` files are memory-mapped, so only the part being viewed is loaded. Cubes can be exported back to ENVI for use in other software.
+
+Never rename scan files individually; rename whole folders if needed. Keep raw data read-only and write processed output elsewhere. Processed boxes hold several full cubes (cropped, smoothed and continuum-removed), so expect processed output to be several times the size of the raw data.
+
+# Processing and interpretation
+
+## False colour images
+
+The colours in a hyperspectral image are not the colours of the rock. A screen can only show red, green and blue, so three wavelengths are chosen and one is assigned to each. The result is a false colour image.
+
+### "That can't be calcite, it's yellow"    
+It can. In a SWIR image, none of the three wavelengths is visible to the eye, so colour only shows how bright the rock is in each chosen band compared with the other two.
+
+In CoreSpecViewer's default SWIR image, red is the shortest wavelength, green is in the middle and blue is the longest. Calcite is bright at short and middle wavelengths, but absorbs strongly towards the long end. High red, high green and low blue make yellow. The colour is caused by the carbonate absorption, not by a yellow mineral.
+
+| Looks | Brightness in the three bands | Could mean |
+| --- | --- | --- |
+| White or pale grey | High in all three | Bright, with little difference between the bands |
+| Black or dark grey | Low in all three | Dark minerals, shadow or a crack |
+| Yellow | Low in the long band | Absorption at long wavelengths, such as carbonate |
+| Red or orange | Falls steadily with wavelength | A spectrum sloping down |
+| Blue | Rises with wavelength | A spectrum sloping up |
+
+These are hints, not identifications. Many different spectra can produce the same colour, because only three of the available bands are used. **Always check the spectrum.**
+
+### What false colour is good for  
+
+- Finding your way around the box and spotting changes in the core
+- Building and checking a mask
+- Choosing where to look at spectra
+
+### How CoreSpecViewer makes its images    
+
+**The default image** uses the first, middle and last bands left after trimming, as red, green and blue. All three are scaled together, from the lowest to the highest value in the image. This keeps the balance between the colours, but means one very bright object, such as a label, can make the rest of the box look dark. Brightness is therefore not directly comparable between boxes, and can change after cropping.
+
+**The display buttons** change only how the image looks, never the data:
+
+| Button | Effect |
+| --- | --- |
+| Contrast+ | Ignores the darkest and brightest 2% of values, which brings out the core |
+| Equalize | Stretches each colour separately to show the most detail. Colours no longer reflect the balance between bands |
+| Reset | Returns to the original image |
+
+**Your own image.** "Create custom false colour" lets you choose the three bands. Placing bands on absorption features makes the colours more useful. For example, with red at 2200 nm, green at 2100 nm and blue at 2340 nm:
+
+- white mica absorbs red, so it shifts towards cyan
+- carbonate absorbs blue, so it shifts towards yellow
+- rock with neither feature stays close to grey
+
+The shifts can be subtle, because the features are small compared with the overall brightness. A ratio from [Band maths](#band-maths-and-indices) is often clearer.
+
+### Other colours in the app    
+Mineral and cluster maps use a fixed list of 20 colours, given out by class number. A colour has no mineral meaning, the same mineral can have a different colour in another map, and colours repeat after 20 classes. Use the legend.
+
+Feature maps use a colour scale. Positions of the pre-defined features always use the same range, so those maps can be compared between boxes by eye. Custom features and band-maths maps are scaled to each box.
+
+## Minimum-wavelength feature mapping
+
+Minimum-wavelength (MWL) mapping finds the exact wavelength of an absorption feature's lowest point in every pixel. That position can record mineral chemistry, which makes it the most geologically useful output in CoreSpecViewer and the basis of most alteration vectoring with SWIR data.
+
+### Why position shifts    
+An absorption comes from a specific bond vibrating, such as Al-OH, Mg-OH or Ca-CO~3~. When other cations substitute into the crystal, the bond length changes and the feature moves by a few to tens of nanometres. Examples geologists use:
+
+| Feature | Mineral | Shorter wavelength means | Longer wavelength means |
+| --- | --- | --- | --- |
+| \~2200 nm (Al-OH) | White mica | Na-rich or Al-rich (paragonite, muscovite, \~2190–2205 nm) | Fe/Mg-rich phengite (\~2210–2225 nm) |
+| \~2250 nm (Fe-OH) and \~2340 nm (Mg-OH) | Chlorite | Mg-rich chlorite | Fe-rich chlorite |
+| \~2330–2345 nm (CO₃) | Carbonate | Dolomite or magnesite (\~2300–2325 nm) | Calcite (\~2335–2345 nm) |
+
+Shifts like the white-mica one are widely used to map temperature, fluid chemistry and proximity to mineralisation in porphyry, VMS and orogenic gold systems.
+
+### CoreSpecViewers pre-defined features    
+CoreSpecViewer defines 29 features, mostly from Laukamp et al. (2021)[^Laukamp], named by approximate wavelength with a trailing W (for example 1400W, 2200W, 2350W, 4000W). Each has an expected position range and a wider window used for the continuum and fitting. Features run from 1400 nm to 4920 nm, so MWIR features need MWIR data.  
+
+CoreSpecViewer also exposes a custom feature option, which allows the user to define the region of interest for CR as well as an expected position range.
+
+### Fitting methods    
+
+The minimum feature position is a function of how a curve is fitted through the band centres. 
+
+![Continuum removed spectra and region-specific continuum removal](../CoreSpecViewer-practical-training/images/feat-extract.webp){fig-align="center" width=80%} 
+
+The image above shows the spectral region of interest (ROI) for the carbonate feature. The top plot shows the full continuum-removed (CR) spectrum. The left plot shows the shape of the curve for the ROI taken from the full spectrum CR, while the right plot shows the shape of the curve when the ROI is extracted from the original reflectance spectrum before CR of the ROI in isolation.  
+  
+It is best practice to use the region-specific continuum removed curve.  
+
+You will note that while the curves have different shapes, the minimum position is the same - this is not always the case.  
+  
+The minimums shown above are just taken from the datapoints, a simple minimum search algorithm.
+
+![Fitting different curves to observed points](../CoreSpecViewer-practical-training/images/Feature-fits.webp){fig-align="center" width=80%} 
+  
+If you think of each band centre as an observation or measurement, then the plot above shows (somewhat forced) that multiple curves can fit the observed data, and that each would have a different minimum position between the measured data.
+
+CoreSpecViewer can map this between band minimum in one of four ways:
+
+- **QUAD**: fits a parabola to the points around the minimum. Gives sub-band precision and is robust.[^SQM]
+- **GAUS:** fits a Gaussian curve. Suits symmetrical features.
+- **POLY: (default)** fits a higher-order polynomial. More flexible, more prone to artefacts.
+- **QND:** (quick'n'dirty) takes the lowest band with no fitting. Fast but only as precise as the band spacing (\~6 nm in SWIR).
+  
+![Minumum position calculated by each method](../CoreSpecViewer-practical-training/images/min-estimators.webp){fig-align="center" width=80%} 
+
+**NB:** there is a [bug](https://github.com/hifexplo/hylite/issues/24) in the *hylite* quad calculation that CoreSpecViewer wraps, as of 16/12/2026.
+
+
+
+### CoreSpecViewer Outputs  
+Each run produces a position map (nm) and a depth map. Read them together: a position is only meaningful where the depth is high enough to trust.
+Each feature product also has its own mask. Position and depth values for each pixel are gated, with failure to pass any gate resulting in that pixel being masked.
+  
+| Conditional gate | Masked when | Set by |
+| --- | --- | --- | 
+| Existing mask | Not core | User created mask |
+| Peak detection | No peak in the full-spectrum 1 - savgol_cr is deeper than the threshold and within the feature window ±11 nm	|user set threshold (default 0.1)|	
+|Upper position	| Fitted position > expected range | pre-defined or custom bounds |
+|Lower position	| Fitted position < expected range | pre-defined or custom bounds |
+|Fitted depth	| Fitted depth < threshold (skipped if the threshold is 0) | Same threshold as gate 2 |
+
+
+### Things to keep in mind
+
+- **Mixtures shift positions.** White mica plus kaolinite, or chlorite plus carbonate, gives overlapping features and a blended position that matches neither mineral.
+- **Small shifts need good data.** A 5 nm change is geologically significant but close to the band spacing; check that trends hold over many pixels, not single values.
+- **Depth is not abundance.** It is a rough proxy, affected by grain size and dilution.
+
+## Spectral libraries and collections
+
+A spectral library is a set of reference spectra from known materials. Library matching can only choose from the references you give it, so selecting them is an interpretation decision, not a technical one.
+
+### What a reference spectrum is    
+Most published references were measured in a laboratory, under controlled light, on samples chosen for their purity and often ground to a powder. Core is none of these things. Differences to expect:
+
+| Reference | Your core |
+| --- | --- |
+| Mostly one mineral | Usually a mixture |
+| Often powder, with a controlled grain size | Solid rock, with natural grain size and texture |
+| Dry and clean | May be damp, dusty or weathered |
+| One example of the mineral | Natural variation in chemistry and crystallinity |
+
+A good match means "this is the most similar spectrum on the list". It does not mean the mineral is present, and a poor match does not mean it is absent.
+
+### Libraries, collections and exemplars    
+CoreSpecViewer uses three levels:
+
+| Term | What it is | Where it lives |
+| --- | --- | --- |
+| **Library** | A database of spectra and sample details | A `.db` file on disk |
+| **Collection** | A named list of spectra chosen from the open library | In memory only |
+| **Exemplars** | The spectra in a collection, prepared for matching | Made when needed |
+
+Mineral maps are always run against a collection, never the whole library. To make one, select spectra on the Libraries page and use "Add Selected → Collection".
+
+When a map is run, each exemplar is resampled to your camera's bands and continuum-removed in the same way as your data. Each exemplar becomes its own class, so three calcite spectra give three separate calcite classes.
+
+### Collections are temporary    
+A collection is lost when you close CoreSpecViewer or open another library. To keep one, use "Save Collection as DB…", which writes its spectra to a new library file. When you open that file later, the spectra are all there but the collection is not. Select them and add them to a collection again.
+
+Save the collection for any work you intend to keep. Every box in a hole needs the same one if you want downhole mineral logs.
+
+### Libraries are permanent    
+The opposite is true of the library itself. Adding or deleting a spectrum changes the file on disk straight away, and Undo will not reverse it. **Work on a copy.**
+
+### Adding spectra from your own core    
+"Add spectra" saves a single pixel and "Add region average" saves the mean of the unmasked pixels in a rectangle. Both are placed in a collection called `user-defined`. Region averages are usually better, because they are less noisy.
+
+Site spectra often match better than published ones: same camera, same rock, same surface. They are only as good as the identification behind them, so confirm important ones with XRD, thin section or another independent method.
+
+### Choosing a good collection  
+
+- **Keep it short.** Include minerals that are plausible for the deposit. Every unlikely mineral is another chance for a wrong answer.
+- **Include what you expect to be common.** If a mineral is missing from the list, its pixels will be given to the next most similar one or left unclassified.
+- **Check the wavelength range.** "Filter to current band range" lists only the spectra that cover your data. A reference that stops short is extended as a flat line, which can give misleading matches.
+- **Look at the spectra first.** Plot them together. If you cannot tell two apart by eye at your camera's resolution, the matching will struggle too.
+
+## Library matching and winner-takes-all
+
+Library matching compares every pixel's spectrum with a set of reference spectra and labels the pixel with the closest one. The result is a mineral map, but it records which reference fits best, *not which minerals are present or in what amounts.*
+
+### The reference library    
+CoreSpecViewer ships a subset of the ECOSTRESS spectral library (Meerdink et al., 2019)[^meerdink]. These are laboratory measurements of mostly pure, often powdered samples, recorded on different instruments at different spectral resolution. The app resamples each reference to the camera's wavelengths and continuum-removes it before matching. You can also build your own library from pixels in your core, which usually matches site minerals far better.
+
+### CoreSpecViewer's three similarity measures  
+
+| Method | What it compares | Score | Default cut-off |
+| --- | --- | --- | --- |
+| Pearson correlation | Shape: do the curves rise and fall together? | −1 to 1, higher is better | Unclassified at or below 0.70 |
+| SAM (Spectral Angle Mapper) | Angle between spectra treated as vectors; ignores overall brightness | Degrees, lower is better | Unclassified above 8° |
+| MSAM (Modified SAM) | Angle after removing each spectrum's mean (Oshigami et al., 2013)[^oshigami] | 0 to 1, higher is better | Unclassified at or below 0.70 |
+
+All three are measures of shape, so they cope with brightness differences but not with mixtures.
+
+### Winner-takes-all   
+Every pixel is assigned the single best-scoring reference, provided it passes the cut-off. Pixels that fail are stored as −999 ("unclassified"). A pixel that is half chlorite and half calcite still receives one label. The app also saves a confidence map holding the winning score, which should be viewed alongside the mineral map.  
+
+#### Similarity, ambiguity and certainty
+
+A high similarity score means that a measured spectrum closely resembles a reference spectrum. It does not establish that the mineral identification is correct.
+
+Two reference minerals may both provide very good matches to the same pixel, particularly where their absorption features overlap. The confidence map records the winning score, not how much better the winner was than the alternatives.
+
+Consider the following hypothetical classification results:
+
+| Reference mineral | Pixel A | Pixel B |
+| --- | ---: | ---: |
+| White mica | 0.96 | 0.85 |
+| Kaolinite | 0.95 | 0.52 |
+| Chlorite | 0.42 | 0.38 |
+
+Both pixels are classified as white mica. Pixel A has the higher confidence score, but its classification is considerably more ambiguous than that of Pixel B.
+
+Neither result, however, establishes that white mica is actually present.
+
+A classification also cannot identify a mineral that is absent from the collection. Changing the collection can therefore change the classification without any change to the measured spectra.  
+
+### Wavelength-range options    
+You can restrict matching to a chosen range (for example 2100–2400 nm) to focus on particular features. The "multi-range" option tests five preset windows and keeps the best; its own code describes it as built for one experiment and not robust.
+
+### Recommended practice   
+Use a short library of minerals that are plausible for the geology. Check the confidence map. Spot-check spectra in each class against its reference.
+
+### Further reading  
+Library matching and mineral mapping are discussed in more detail in this [note](../../notes/Tetra-CORE-der.qmd), as well as extensively in the literature. 
+
+## K-means clustering
+
+K-means sorts pixels into a chosen number of groups whose spectra are similar, without using any reference library. The groups are statistical, not mineralogical: a cluster becomes a mineral or an alteration style only once a geologist has looked at its spectrum and named it. This is a multi-disciplinary technique, with a wealth of written examinations it is worth investigating.
+
+### How it works  
+
+1. You choose the number of clusters, k (default 5), and the number of iterations (default 50).
+2. The app places k starting centres, evenly spaced across the range of the data.
+3. Each pixel is assigned to the nearest centre, treating its spectrum as a point in a space with one axis per band.
+4. Each centre moves to the average spectrum of its pixels.
+5. Steps 3 and 4 repeat until the centres stop moving or the iteration limit is reached.
+
+In CoreSpecViewer, clustering runs on the [continuum-removed spectra](#continuum-removal-and-absorption-depth) of unmasked pixels only. The outputs are a cluster map and the centre spectrum of each cluster, which can be viewed in the cluster window. Clustering can also be run on whole-hole profile spectra from the Hole page.
+
+### Strengths   
+
+- Finds patterns you did not know to look for, including minerals missing from your library.
+- Fast first look at a new hole or deposit.
+- Centre spectra can be added to a [custom library](#library-matching-and-winner-takes-all) once identified.
+
+### What to watch for  
+
+- **k is your choice.** Too few clusters merge distinct minerals; too many split one mineral by brightness, noise or grain size. Try several values and see where clusters stop being geologically distinct.
+- **Clusters are not minerals.** One cluster may be a mixture; two clusters may be the same mineral at different abundances.
+- **Results depend on the data set.** The starting centres are fixed, so rerunning on identical data gives the same result. But clustering one box, a different box, or the whole hole gives different groups and cluster numbers. Cluster 3 in one box is unrelated to cluster 3 in another.
+- **Equal weight to all bands.** Noisy bands and broad water features count as much as diagnostic features.
+
+### Good practice    
+Run at box scale if you are trying to work out something in particular about that box, but the outputs are not comparable between boxes.
+Run at hole scale for consistent cluster numbers. Inspect every centre spectrum and name it before using it in logs.
+
+
+## Band maths and indices
+
+Band maths lets you build your own map from arithmetic on reflectance at chosen wavelengths, such as a ratio that highlights one mineral. It is the quickest way to test an idea, and many published SWIR indices can be reproduced this way.
+
+### Why simple ratios work    
+An absorption lowers reflectance at its own wavelength but not at the shoulders on either side. Dividing the shoulder value by the absorption value gives a number that rises where the mineral is present and is largely independent of overall brightness.
+
+![Example of a band index](concepts-ims/bandmaths_12a_anatomy.png){fig-align="center" width=80%} 
+
+
+### CoreSpecViewer syntax  
+
+| Element | How to write it | Meaning |
+| --- | --- | --- |
+| Reflectance at a wavelength | `R2200` or `R(2200)` | Value at the band nearest 2200 nm |
+| Arithmetic | `+ - * / **` and brackets | Standard maths |
+| Interpolation | `interp(R2120, R2245)` | Straight line between two bands, midpoint by default; a third argument (0–1) sets the position |
+| Constants | `1`, `0.5` | Plain numbers |
+
+Only these elements are accepted; anything else is rejected for safety. You can choose to run an expression on smoothed reflectance or on continuum-removed reflectance. The result is saved as a new map, masked like every other product, and can be run on whole-hole profiles too.
+
+### Examples  
+- **Simple ratio for Al-OH:** `R2120 / R2200`. Higher where an Al-OH feature (white mica, kaolinite, smectite) is present.
+- **Relative band depth for the 2200 nm feature:** `1 - R2200 / interp(R2120, R2245)`. The interpolated shoulder acts as a local continuum, so the result approximates a true band depth.
+- **Carbonate versus Mg-OH check:** `1 - R2340 / interp(R2290, R2380)` mapped alongside the 2320W position from feature mapping.
+
+![Cheatsheet for the band maths module](concepts-ims/bandmaths_12c_cheatsheet.png){fig-align="center" width=80%} 
+
+
+### What to watch for  
+
+- **Overlapping features:** several minerals absorb near 2200 nm or 2340 nm, so an index highlights a spectral feature, not a single mineral.
+- **Nearest-band behaviour:** `R2205` uses whichever band is closest, so results depend slightly on the sensor's band positions.
+- **Out-of-range selections:** bands selected out of range of the data (e.g. R22000) will snap to the first or last sensor band - this can be very misleading.
+- **Division by small values:** dark or shadowed pixels can produce extreme ratios. Check the mask.
+
+## Missing, masked and unclassified data
+
+Not every blank area in a map or downhole log means the same thing.
+
+| Result | Meaning |
+| --- | --- |
+| Masked | The pixel has been excluded from analysis |
+| Unclassified | A valid spectrum was analysed, but no reference passed the classification threshold |
+| Feature not detected | A valid spectrum did not satisfy the conditions for mapping a particular absorption feature |
+| Missing data | No valid observation is available for that position or depth |
+| Zero | A valid numerical result with a value of zero |
+
+These distinctions matter when calculating statistics. CoreSpecViewer is (mostly) aware of the nature of a particular dataset being working on, and what the no-data may represeent. It will therefore treat is appropriately.
+
+Replacing missing data with zero or -999 or NaN can introduce artificial trends, while excluding unclassified pixels can exaggerate mineral fractions.
+
+Always establish what missing values mean before processing exported data in other software.
+
+# Downhole 
+
+## The CoreSpecViewer downhole dataset
+
+The downhole dataset joins every box in a hole into one continuous record, with one row of data for each row of pixels along the unwrapped core. Every downhole log in CoreSpecViewer is drawn from it.
+
+### How it is built  
+
+"Generate base datasets" on the Hole page unwraps each box (see [Unwrapping and depth registration](#unwrapping-and-depth-registration)), averages the core pixels across each row, and stacks the boxes in box-number order. This creates three base datasets:
+
+| Dataset | What it holds |
+| --- | --- |
+| `depths` | The registered depth of every row, always in metres |
+| `AvSpectra` | The mean smoothed reflectance spectrum of every row (shown as "Downhole Spectral Profile") |
+| `bands` | The wavelength of each band |
+
+Before you generate it:
+
+- Every box needs "Calc stats" to have been run. One missing box stops the process.
+- All boxes must be in the same folder, with the same hole ID and identical band wavelengths. Boxes that do not match are left out when the hole is opened.
+- Box numbers must be correct, because boxes are stacked by number and not by depth. If two scans share a box number, the one with the later scan date is used.
+
+### Two routes to a downhole log  
+
+The order of mapping and averaging matters, and CoreSpecViewer offers both:
+
+| | Box-derived | Profile-derived |
+| --- | --- | --- |
+| Order | Map every pixel, then summarise each row | Average each row to one spectrum, then map that spectrum |
+| Products | Mineral fractions, dominant mineral, feature position and depth | Feature position and depth, mineral map, k-means, band maths |
+| Named with | The name of the box product | A `PROF-` prefix (except band maths, which keeps the name you give it) |
+| Good for | Veins, patchy alteration and minor minerals | A quick, low-noise view of broad zoning |
+| Weakness | Every box must first have the same product | One answer per row, from a mixed spectrum |
+
+The two routes can disagree without either being wrong. A vein crossing 10% of a row appears as a fraction of about 0.1 in a box-derived log, but may leave no trace in a profile-derived one.
+
+For a box-derived log, run the map on every box using "Iterative Operations", then use "Generate Downhole MinMap datasets" or "Generate Downhole feature datasets". Mineral maps must have identical legends in every box, so use the same library collection throughout. For features, a row is left blank if valid pixels cover less than 5% of the strip width.
+
+Box-level k-means and band-maths maps have no box-derived route. Use the profile versions on the Hole page instead.
+
+### Things to keep in mind
+
+- **It is a snapshot.** If you change a mask, depth, anchor or box convention, the downhole data does not update. Regenerate the base datasets and all the products together, or rows and depths may no longer match.
+- **It must be saved separately.** Downhole data stays in memory until you press "Save All". Ctrl+S only saves the current box.
+- **It has no history record.** Downhole operations are not written to the `.history` files, so note the library, settings and date yourself.
+- **Missing boxes are gaps.** Boxes with overlapping depths are not corrected, and their rows are averaged together on resampling.
+
+To check a single box first, save it and use "View box downhole" on the Visualise page. This builds a temporary one-box log at 5 mm intervals without changing the hole.
+
+## Downhole resampling
+
+Downhole resampling averages the row-by-row results of the unwrapped core into regular depth intervals, in the same way assays are composited. The interval you choose decides what features the final log can show and how noisy it is.
+
+### Why resample    
+A 1 mm pixel gives roughly 1000 rows per metre of core, far more detail than other logs. Rows are also unevenly spaced in depth, because of depth anchors and because each box holds a different length of core for its depth range (see [Unwrapping and depth registration](#unwrapping-and-depth-registration)). Resampling puts every hole on a common, regular grid that can be plotted against lithology, assays or geophysics.
+
+### How CoreSpecViewer resamples    
+You set a window in metres ("Set resampling window"). The app builds a grid of bins at that spacing from the top to the bottom of the data, assigns each row to a bin by its depth, and aggregates by data type:
+
+| Data type | Example | How a bin is calculated |
+| --- | --- | --- |
+| Continuous | 2200W position, depth, band-math index | Mean of rows in the bin |
+| Fractions | Proportion of each mineral label | Mean fraction per mineral; dominant mineral recalculated from the averaged fractions |
+| Categorical index | Cluster number, dominant class | Most common value in the bin |
+
+Empty bins, such as those in a missing box or a core-loss gap with an anchor at each edge, are left blank rather than set to zero, so they do not drag averages down. A gap without anchors leaves no empty bins, because the remaining core is stretched to cover it.
+
+### Choosing the interval    
+Match it to the question:
+
+- **0.05–0.1 m:** veins, thin beds and sharp contacts. Noisier, larger files.
+- **0.5–1 m:** alteration zoning and comparison with typical assay intervals.
+- **2–5 m:** hole-scale trends and cross-sections between holes.
+
+A thin but important feature, such as a 3 cm vein, disappears into a 1 m average. Keep a fine-interval version for logging and a coarser one for integration.
+
+### Averaging positions    
+A mean of absorption positions mixes pixels of different chemistry, and includes pixels with shallow, unreliable features. Before resampling, check that the feature mask has excluded weak pixels.
+
+### Exports    
+Resampled profiles can be plotted in the Hole page as line plots, categorical bars or stacked area charts, written to CSV, and included in the PDF booklet. LAS export is planned but not yet available (most software that can open LAS of this format can open CSV).
+
+
+
+## What mineral fractions mean
+
+CoreSpecViewer's downhole mineral fractions count labelled pixels, not mineral volume or weight. Reading a fraction log as modal mineralogy is the most common over-interpretation of hyperspectral core data.
+
+### How fractions are calculated    
+Fractions are made from a box-level mineral map (see [Library matching and winner-takes-all](#library-matching-and-winner-takes-all)). For each row of the unwrapped core, CoreSpecViewer counts core pixels by their winning label:
+
+$$
+\text{fraction}_{\text{mineral}} = \frac{\text{pixels labelled as that mineral}}{\text{all unmasked core pixels in the row}}
+$$
+
+Unclassified pixels (−999) count in the denominator and get their own "unclassified" column, so the fractions in a row add up to 1. Rows are then averaged into depth bins (see [Downhole resampling](#downhole-resampling)).
+
+### The dominant mineral    
+The **dominant mineral** for a row or depth interval is the mineral with the highest fraction, or none if nothing is classified. Unclassified pixels are not considered, so an interval that is 95% unclassified and 5% chlorite is reported as chlorite. Always read the dominant mineral beside the unclassified fraction.
+
+### What a fraction can and cannot tell you  
+
+| A fraction can show | A fraction cannot show |
+| --- | --- |
+| Where a mineral's spectral signature is widespread or patchy | Volume or weight percent of the mineral |
+| Relative changes downhole, such as an alteration halo widening | Minerals that are SWIR-inactive |
+| Contacts and zones for logging and sampling | Minerals hidden in mixtures by a stronger absorber |
+
+Each pixel gets one label however many minerals it contains (see [Mixed pixels](#mixed-pixels)). A rock that is 80% quartz and 20% sericite can therefore give a white mica fraction of 1.0.
+
+Fractions also depend on the library collection and the match cut-off. Only compare logs made with the same method, collection and settings.
+
+### Good practice    
+Calibrate against XRD, thin sections or assays on a subset of intervals before quoting abundances. Report fractions as "proportion of pixels classified as".
+
+
+
+# CoreSpecViewer nuts and bolts
+
+
+## Data model
+
+CoreSpecViewer works with three things: a raw scan, a processed box and a hole. Each processed box is a set of separate datasets that share a name, and each new map simply adds another dataset to the set.
+
+| Level | What it is | On disk |
+| --- | --- | --- |
+| Raw scan | Scan, white and dark references, and metadata | The original scan folder, which is only read |
+| Processed box | Reflectance, mask, metadata and every map made from them | Files named `<box name>_<dataset>` |
+| Hole | All the boxes with the same hole ID, plus the downhole data | The folder of boxes, with downhole files named `<hole ID>_<dataset>` |
+
+### What is in a box?
+
+Processing a raw scan creates the base datasets that everything else is calculated from:
+
+| Dataset | What it holds |
+| --- | --- |
+| `cropped` | Reflectance in percent, after band trimming and any crop |
+| `savgol` | Smoothed reflectance |
+| `savgol_cr` | Smoothed, continuum-removed reflectance |
+| `mask` | 1 for masked pixels, 0 for core |
+| `bands` | Wavelength of each band |
+| `metadata` | Hole ID, box number, depths, anchors and current processing parameters |
+| `display` | The false-colour image shown on screen |
+
+"Calc stats" adds `stats` and `segments`, which describe the connected blocks of core used for unwrapping.
+
+### Reading product names  
+
+The end of a name tells you what kind of data it is:
+
+| Name contains | Meaning |
+| --- | --- |
+| `...POS`, `...DEP` | Feature position (nm) and feature depth |
+| `...INDEX`, `...LEGEND` | A class number for each pixel, and the names of those classes |
+| `...CONF` | The winning match score |
+| `...CLUSTERS` | Centre spectra from k-means |
+| `...FRACTIONS`, `...DOM-MIN` | Downhole mineral fractions and dominant mineral |
+| `Dhole...` | Unwrap preview for one box |
+| `PROF-...` | Calculated from the downhole profile, not from the boxes |
+
+The app uses these endings to decide how to resample and plot data. Do not end a band-maths name with a capitalised `INDEX`, or it will be treated as classes instead of measurements.
+
+### What depends on what  
+
+Datasets are calculated once and stored. Changing something early in the chain does not recalculate what came after it:
+
+| If you change | What happens |
+| --- | --- |
+| The mask | `stats` and `segments` are removed, so run "Calc stats" again. Existing feature, cluster and band-maths maps keep the mask they were made with. Mineral maps use the new mask |
+| The crop | Every map is cropped to match, `stats` and `segments` are removed, and depth anchors are cleared |
+| The box convention in Settings | Nothing, until "Calc stats" is run again. The convention is stored with the box at that point |
+| Smoothing or band trimming in Settings | Nothing for boxes already processed. Process them again from raw |
+| Any box in a hole | The downhole data does not update. See [The CoreSpecViewer downhole dataset](#the-corespecviewer-downhole-dataset) |
+
+The safest order is crop, mask, "Calc stats", unwrap preview, then maps.
+
+## Temporary versus saved products
+
+Every new map, mask edit or index in CoreSpecViewer is held as a temporary product in memory until you save, and "Undo" discards all unsaved work at once, not just the last step. Knowing this avoids both lost work and accidental clutter on disk.
+
+### How it works  
+
+- Running a tool (a feature map, a correlation map, a cluster, a band-maths index) adds a **temporary dataset** to the current box. You can view and compare it freely.
+- **Save (Ctrl+S)** writes all temporary datasets to the box folder as files and makes them permanent.
+- **Save As** writes the box and its products to a new location, useful for trying a different approach without touching the original.
+- **Undo (Ctrl+Z)** removes **all** unsaved temporary datasets for the current box. There is no step-by-step undo yet; it is on the development list.
+
+### Provenance and lineage    
+Each operation records what it was run on and with which settings, for example "feature 2200W, QUAD fit, on savgol and mask" or "band maths on continuum-removed reflectance". When you save, these records are appended to a `.history` file in the box folder. This is the audit trail that lets someone else see how a map was made, and it is worth keeping with any data you share or report.
+
+### Box-level versus hole-level work    
+Hole-wide operations (generating downhole datasets, extracting features from profiles) make their own products, which stay in memory until you press "Save All". Save box products before using them in hole operations, so that the downhole data matches what is on disk.
+
+### Settings are separate    
+Application settings (smoothing window, band trimming, feature threshold, box convention) are saved to a configuration file in your user folder (`~/.corespecviewer/config.json`), not with the data. Change them on one computer and results on another can differ. Record the settings used for each project.
+
+### Good practice  
+
+- Explore with temporary products, then save only those you will use.
+- Save before moving to the next box with Previous or Next, or before switching to the Hole page.
+- Use Save As for experiments.
+- Archive the `.history` file and a copy of the settings with final results.
+
+## Archiving and reproducibility
+
+An archive is the smallest set of files from which a box or hole can be reproduced. It leaves out anything that can be recalculated, such as the smoothed and continuum-removed data. The calculation is deterministic, so the same archive opened with the same settings and software version always rebuilds the same data.
+
+### What is kept?
+
+| Kept | Optional | Not kept |
+| --- | --- | --- |
+| Reflectance (`cropped`) | Saved maps and other products | Smoothed and continuum-removed data |
+| Mask | Unwrap `stats` and `segments` | The `.history` file |
+| Metadata, including depths, anchors and current processing parameters | Annotations | The spectral library and collection used |
+| Band wavelengths | | Your Settings file |
+| | | The raw scan and its references |
+
+"Archive Box" writes one `.npz` file. "Archive Hole" writes a file for the downhole data and a `boxes` folder with one file per box. In both cases you are asked whether to include box products.
+
+### What happens when you open one?  
+The smoothing settings come from the Settings dialog on the computer opening the archive, not from the archive itself. The original values are recorded in the box metadata, so check that the two match before opening an archive made on another computer or for another project.
+
+If you left out the products, you will need to run "Calc stats" again before unwrapping.
+
+Smoothing and continuum removal are run again from the archived reflectance. Any saved products are restored exactly as they were.
+
+
+
+### An archive is not a backup of the raw data    
+Trimmed bands and cropped areas cannot be recovered from an archive, and neither can a bad reflectance correction. Keep the raw scans.
+
+### What to keep with a finished project  
+
+- The raw scans, unchanged
+- The archive, with products included
+- The `.history` files
+- A copy of the settings file (`~/.corespecviewer/config.json`)
+- The library file, and each collection saved as its own library
+- The CoreSpecViewer version used
+
+With these, someone else can see what you did and repeat it.
+
+### Good practice  
+
+- Do not use archives as your save for day-to-day work, they are long term storage for finished projects.
+- Save your work before archiving.
+- Open an archive and check it before deleting the working files.
+- Only open archives from people you trust. The file format can carry hidden code that runs when it is opened.
+
+# Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **Absorption feature / feature** | A dip in a spectrum where light has been absorbed. See [Absorption features](#absorption-features) |
+| **Band** | One of the narrow wavelength ranges recorded by the sensor |
+| **Box convention** | The order in which the rows of core in a tray are read. See [Unwrapping and depth registration](#unwrapping-and-depth-registration) |
+| **Collection** | A temporary list of library spectra used for matching. See [Spectral libraries and collections](#spectral-libraries-and-collections) |
+| **Confidence map** | The winning match score for each pixel. It is not a probability |
+| **Continuum removal (CR)** | Dividing a spectrum by its hull to isolate the absorption features. See [Continuum removal and absorption depth](#continuum-removal-and-absorption-depth) |
+| **Cube** | A hyperspectral image: two spatial dimensions and one of wavelength |
+| **Depth (absorption)** | How far a feature dips below the hull. Maps of it end in `DEP` |
+| **Depth (downhole)** | Distance along the hole, in metres or feet |
+| **Depth anchor** | A point on the core given a known downhole depth |
+| **Dominant mineral** | The mineral with the highest fraction in a row or interval, ignoring unclassified pixels. See [What mineral fractions mean](#what-mineral-fractions-mean) |
+| **Exemplar** | A library spectrum prepared for matching |
+| **False colour** | An image made by showing three chosen wavelengths as red, green and blue. See [False colour images](#false-colour-images) |
+| **Fraction** | The proportion of core pixels given a particular label. Not a volume or weight percent |
+| **FWHM** | Full width at half maximum, the usual measure of band width. See [Spectral resolution and band spacing](#spectral-resolution-and-band-spacing) |
+| **Hull (continuum)** | The line stretched over the high points of a spectrum |
+| **Lane** | One row of core in a tray, as seen in the scanned image |
+| **Mask** | The map of which pixels are core and which are ignored. See [Masking](#masking) |
+| **Memmap** | Reading a large file from disk in pieces, without loading it all into memory |
+| **MWL** | Minimum wavelength, the position of a feature's lowest point. See [Minimum-wavelength feature mapping](#minimum-wavelength-feature-mapping) |
+| **Product** | Any map or dataset made from a processed box or hole |
+| **Profile** | One value or spectrum for each row of core, down the length of the hole |
+| **Reflectance** | The proportion of light returned at each wavelength, stored here as 0–100%. See [Reflectance correction](#reflectance-correction) |
+| **Resampling (downhole)** | Averaging rows into regular depth intervals. See [Downhole resampling](#downhole-resampling) |
+| **Resampling (spectral)** | Matching a library spectrum to the camera's bands |
+| **SAM, MSAM** | Spectral Angle Mapper and Modified SAM, two ways of scoring how alike two spectra are. See [Library matching](#library-matching-and-winner-takes-all) |
+| **SNR** | Signal-to-noise ratio. See [Signal and noise](#signal-and-noise) |
+| **TSG** | The Spectral Geologist, separate software for interpreting spectral data |
+| **Unclassified** | A pixel where no reference passed the match cut-off, stored as −999 |
+| **Unwrapping** | Joining the rows of core in a tray into one continuous strip |
+| **VNIR, SWIR, MWIR, LWIR** | Parts of the spectrum, from shortest to longest wavelength. See [Hyperspectral images](#hyperspectral-images-and-what-the-sensors-can-see) |
+| **Winner-takes-all** | Giving each pixel only the label of its best match |
+
+[^em-spectrum]: Image Source: [Modified from Bock, C. H., et al (2020). Sensor-based plant disease severity measurements. Phytopathology Research, 2, 9.](https://link.springer.com/article/10.1186/s42483-020-00049-8).
+[^hypercube]: Image Source: [Nireos.com](https://nireos.com/application/what-is-hyperspectral-imaging/#)
+[^Laukamp]: Laukamp et al. (2021), [Mineral physicochemistry underlying feature-based extraction of mineral abundance and composition](https://doi.org/10.3390/min11040347), *Minerals* 11(4), 347: source of the feature definitions
+[^SQM]: Rodger, A., Laukamp, C., Haest, M. & Cudahy, T. (2012). A Simple Quadratic Method of Absorption Feature Wavelength Estimation in Continuum Removed Spectra. Remote Sensing of Environment, 118, 273–283.  
+[^meerdink]: Meerdink et al. (2019), [The ECOSTRESS spectral library version 1.0](https://doi.org/10.1016/j.rse.2019.05.015), *Remote Sensing of Environment* 230: source of the bundled library
+[^hylite]: Thiele et al. (2021), [Multi-scale, multi-sensor data integration for automated 3-D geological mapping](https://doi.org/10.1016/j.oregeorev.2021.104252), *Ore Geology Reviews* 136: the hylite library used for feature fitting
+[^oshigami]: Oshigami et al. (2013), [Mineralogical mapping of southern Namibia by application of continuum-removal MSAM method to the HyMap data](https://doi.org/10.1080/01431161.2013.789147), *International Journal of Remote Sensing* 34(15), 5282–5295: source of the MSAM method

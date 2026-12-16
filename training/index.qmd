@@ -2,6 +2,14 @@
 ---
 title: "Training and talks"
 ---
+## Using and understanding CoreSpecViewer: Key concepts for geologists
+  
+A series of explanations of key concepts for getting the most from CoreSpecViewer. The software was built to simplify 
+working with hyperspectral core scanning data, making spectral functions available at the click of a button. However, to 
+understand how and why a specific button does what it does is still fundamental to producing reliable interpretations of the data.
+
+[Get Started](CoreSpecViewer-concepts/CSV-concepts-index.qmd)
+
 
 ## Practical course on using CoreSpecViewer  
 
