@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/notes/index.html",
+    "listing": "/index.html",
     "items": [
       "/notes/tetracorder_part2_writeup.html",
       "/notes/tet-good-or-not.html",
@@ -10,7 +10,7 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/notes/index.html",
     "items": [
       "/notes/tetracorder_part2_writeup.html",
       "/notes/tet-good-or-not.html",

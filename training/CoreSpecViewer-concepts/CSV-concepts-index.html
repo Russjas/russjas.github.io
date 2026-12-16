@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>CoreSpecViewer; key concepts for geologists – Russell Rogers</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-dd88b262ec83d82347d56e0b0c7233ec.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Russell Rogers</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../notes/index.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../training/index.html"> 
+<span class="menu-text">Training</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../software/index.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Russjas"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#concepts" id="toc-concepts" class="nav-link active" data-scroll-target="#concepts">Concepts</a></li>
+  <li><a href="#hyperspectral-concepts" id="toc-hyperspectral-concepts" class="nav-link" data-scroll-target="#hyperspectral-concepts">Hyperspectral concepts</a>
+  <ul class="collapse">
+  <li><a href="#hyperspectral-images-and-what-the-sensors-can-see" id="toc-hyperspectral-images-and-what-the-sensors-can-see" class="nav-link" data-scroll-target="#hyperspectral-images-and-what-the-sensors-can-see">Hyperspectral images and what the sensors can see</a></li>
+  <li><a href="#absorption-features" id="toc-absorption-features" class="nav-link" data-scroll-target="#absorption-features">Absorption features</a>
+  <ul class="collapse">
+  <li><a href="#what-causes-them" id="toc-what-causes-them" class="nav-link" data-scroll-target="#what-causes-them">What causes them</a></li>
+  <li><a href="#what-to-look-at" id="toc-what-to-look-at" class="nav-link" data-scroll-target="#what-to-look-at">What to look at</a></li>
+  <li><a href="#one-feature-is-rarely-enough" id="toc-one-feature-is-rarely-enough" class="nav-link" data-scroll-target="#one-feature-is-rarely-enough">One feature is rarely enough</a></li>
+  </ul></li>
+  <li><a href="#spectral-resolution-and-band-spacing" id="toc-spectral-resolution-and-band-spacing" class="nav-link" data-scroll-target="#spectral-resolution-and-band-spacing">Spectral resolution and band spacing</a>
+  <ul class="collapse">
+  <li><a href="#two-different-numbers" id="toc-two-different-numbers" class="nav-link" data-scroll-target="#two-different-numbers">Two different numbers</a></li>
+  <li><a href="#why-it-matters" id="toc-why-it-matters" class="nav-link" data-scroll-target="#why-it-matters">Why it matters</a></li>
+  <li><a href="#how-small-a-shift-can-i-trust" id="toc-how-small-a-shift-can-i-trust" class="nav-link" data-scroll-target="#how-small-a-shift-can-i-trust">How small a shift can I trust?</a></li>
+  <li><a href="#comparing-sensors" id="toc-comparing-sensors" class="nav-link" data-scroll-target="#comparing-sensors">Comparing sensors</a></li>
+  </ul></li>
+  <li><a href="#signal-and-noise" id="toc-signal-and-noise" class="nav-link" data-scroll-target="#signal-and-noise">Signal and noise</a>
+  <ul class="collapse">
+  <li><a href="#where-noise-comes-from" id="toc-where-noise-comes-from" class="nav-link" data-scroll-target="#where-noise-comes-from">Where noise comes from</a></li>
+  <li><a href="#noise-can-look-like-a-feature" id="toc-noise-can-look-like-a-feature" class="nav-link" data-scroll-target="#noise-can-look-like-a-feature">Noise can look like a feature</a></li>
+  <li><a href="#random-and-systematic-errors-are-different" id="toc-random-and-systematic-errors-are-different" class="nav-link" data-scroll-target="#random-and-systematic-errors-are-different">Random and systematic errors are different</a></li>
+  </ul></li>
+  <li><a href="#mixed-pixels" id="toc-mixed-pixels" class="nav-link" data-scroll-target="#mixed-pixels">Mixed pixels</a>
+  <ul class="collapse">
+  <li><a href="#why-pixels-are-mixed" id="toc-why-pixels-are-mixed" class="nav-link" data-scroll-target="#why-pixels-are-mixed">Why pixels are mixed</a></li>
+  <li><a href="#mixing-is-not-linear" id="toc-mixing-is-not-linear" class="nav-link" data-scroll-target="#mixing-is-not-linear">Mixing is not linear</a></li>
+  <li><a href="#what-this-does-to-your-results" id="toc-what-this-does-to-your-results" class="nav-link" data-scroll-target="#what-this-does-to-your-results">What this does to your results</a></li>
+  <li><a href="#only-the-surface-is-measured" id="toc-only-the-surface-is-measured" class="nav-link" data-scroll-target="#only-the-surface-is-measured">Only the surface is measured</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#pre-processing" id="toc-pre-processing" class="nav-link" data-scroll-target="#pre-processing">Pre-Processing</a>
+  <ul class="collapse">
+  <li><a href="#reflectance-correction" id="toc-reflectance-correction" class="nav-link" data-scroll-target="#reflectance-correction">Reflectance correction</a></li>
+  <li><a href="#smoothing" id="toc-smoothing" class="nav-link" data-scroll-target="#smoothing">Smoothing</a></li>
+  <li><a href="#continuum-removal-and-absorption-depth" id="toc-continuum-removal-and-absorption-depth" class="nav-link" data-scroll-target="#continuum-removal-and-absorption-depth">Continuum removal and absorption depth</a></li>
+  <li><a href="#masking" id="toc-masking" class="nav-link" data-scroll-target="#masking">Masking</a></li>
+  <li><a href="#unwrapping-and-depth-registration" id="toc-unwrapping-and-depth-registration" class="nav-link" data-scroll-target="#unwrapping-and-depth-registration">Unwrapping and depth registration</a>
+  <ul class="collapse">
+  <li><a href="#how-unwrapping-works" id="toc-how-unwrapping-works" class="nav-link" data-scroll-target="#how-unwrapping-works">How unwrapping works</a></li>
+  <li><a href="#the-box-reading-convention" id="toc-the-box-reading-convention" class="nav-link" data-scroll-target="#the-box-reading-convention">The box reading convention</a></li>
+  <li><a href="#depth-registration" id="toc-depth-registration" class="nav-link" data-scroll-target="#depth-registration">Depth registration</a></li>
+  <li><a href="#sources-of-depth-error" id="toc-sources-of-depth-error" class="nav-link" data-scroll-target="#sources-of-depth-error">Sources of depth error</a></li>
+  <li><a href="#the-core-profile-dataset" id="toc-the-core-profile-dataset" class="nav-link" data-scroll-target="#the-core-profile-dataset">The core profile dataset</a></li>
+  </ul></li>
+  <li><a href="#envi-format-and-lumo-folder-structure" id="toc-envi-format-and-lumo-folder-structure" class="nav-link" data-scroll-target="#envi-format-and-lumo-folder-structure">ENVI format and Lumo folder structure</a>
+  <ul class="collapse">
+  <li><a href="#the-envi-format" id="toc-the-envi-format" class="nav-link" data-scroll-target="#the-envi-format">The ENVI format</a></li>
+  <li><a href="#the-lumo-folder-layout" id="toc-the-lumo-folder-layout" class="nav-link" data-scroll-target="#the-lumo-folder-layout">The Lumo folder layout</a></li>
+  <li><a href="#non-lumo-data" id="toc-non-lumo-data" class="nav-link" data-scroll-target="#non-lumo-data">Non Lumo data</a></li>
+  <li><a href="#what-corespecviewer-writes" id="toc-what-corespecviewer-writes" class="nav-link" data-scroll-target="#what-corespecviewer-writes">What CoreSpecViewer writes</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#processing-and-interpretation" id="toc-processing-and-interpretation" class="nav-link" data-scroll-target="#processing-and-interpretation">Processing and interpretation</a>
+  <ul class="collapse">
+  <li><a href="#false-colour-images" id="toc-false-colour-images" class="nav-link" data-scroll-target="#false-colour-images">False colour images</a>
+  <ul class="collapse">
+  <li><a href="#that-cant-be-calcite-its-yellow" id="toc-that-cant-be-calcite-its-yellow" class="nav-link" data-scroll-target="#that-cant-be-calcite-its-yellow">“That can’t be calcite, it’s yellow”</a></li>
+  <li><a href="#what-false-colour-is-good-for" id="toc-what-false-colour-is-good-for" class="nav-link" data-scroll-target="#what-false-colour-is-good-for">What false colour is good for</a></li>
+  <li><a href="#how-corespecviewer-makes-its-images" id="toc-how-corespecviewer-makes-its-images" class="nav-link" data-scroll-target="#how-corespecviewer-makes-its-images">How CoreSpecViewer makes its images</a></li>
+  <li><a href="#other-colours-in-the-app" id="toc-other-colours-in-the-app" class="nav-link" data-scroll-target="#other-colours-in-the-app">Other colours in the app</a></li>
+  </ul></li>
+  <li><a href="#minimum-wavelength-feature-mapping" id="toc-minimum-wavelength-feature-mapping" class="nav-link" data-scroll-target="#minimum-wavelength-feature-mapping">Minimum-wavelength feature mapping</a>
+  <ul class="collapse">
+  <li><a href="#why-position-shifts" id="toc-why-position-shifts" class="nav-link" data-scroll-target="#why-position-shifts">Why position shifts</a></li>
+  <li><a href="#corespecviewers-pre-defined-features" id="toc-corespecviewers-pre-defined-features" class="nav-link" data-scroll-target="#corespecviewers-pre-defined-features">CoreSpecViewers pre-defined features</a></li>
+  <li><a href="#fitting-methods" id="toc-fitting-methods" class="nav-link" data-scroll-target="#fitting-methods">Fitting methods</a></li>
+  <li><a href="#corespecviewer-outputs" id="toc-corespecviewer-outputs" class="nav-link" data-scroll-target="#corespecviewer-outputs">CoreSpecViewer Outputs</a></li>
+  <li><a href="#things-to-keep-in-mind" id="toc-things-to-keep-in-mind" class="nav-link" data-scroll-target="#things-to-keep-in-mind">Things to keep in mind</a></li>
+  </ul></li>
+  <li><a href="#spectral-libraries-and-collections" id="toc-spectral-libraries-and-collections" class="nav-link" data-scroll-target="#spectral-libraries-and-collections">Spectral libraries and collections</a>
+  <ul class="collapse">
+  <li><a href="#what-a-reference-spectrum-is" id="toc-what-a-reference-spectrum-is" class="nav-link" data-scroll-target="#what-a-reference-spectrum-is">What a reference spectrum is</a></li>
+  <li><a href="#libraries-collections-and-exemplars" id="toc-libraries-collections-and-exemplars" class="nav-link" data-scroll-target="#libraries-collections-and-exemplars">Libraries, collections and exemplars</a></li>
+  <li><a href="#collections-are-temporary" id="toc-collections-are-temporary" class="nav-link" data-scroll-target="#collections-are-temporary">Collections are temporary</a></li>
+  <li><a href="#libraries-are-permanent" id="toc-libraries-are-permanent" class="nav-link" data-scroll-target="#libraries-are-permanent">Libraries are permanent</a></li>
+  <li><a href="#adding-spectra-from-your-own-core" id="toc-adding-spectra-from-your-own-core" class="nav-link" data-scroll-target="#adding-spectra-from-your-own-core">Adding spectra from your own core</a></li>
+  <li><a href="#choosing-a-good-collection" id="toc-choosing-a-good-collection" class="nav-link" data-scroll-target="#choosing-a-good-collection">Choosing a good collection</a></li>
+  </ul></li>
+  <li><a href="#library-matching-and-winner-takes-all" id="toc-library-matching-and-winner-takes-all" class="nav-link" data-scroll-target="#library-matching-and-winner-takes-all">Library matching and winner-takes-all</a>
+  <ul class="collapse">
+  <li><a href="#the-reference-library" id="toc-the-reference-library" class="nav-link" data-scroll-target="#the-reference-library">The reference library</a></li>
+  <li><a href="#corespecviewers-three-similarity-measures" id="toc-corespecviewers-three-similarity-measures" class="nav-link" data-scroll-target="#corespecviewers-three-similarity-measures">CoreSpecViewer’s three similarity measures</a></li>
+  <li><a href="#winner-takes-all" id="toc-winner-takes-all" class="nav-link" data-scroll-target="#winner-takes-all">Winner-takes-all</a></li>
+  <li><a href="#wavelength-range-options" id="toc-wavelength-range-options" class="nav-link" data-scroll-target="#wavelength-range-options">Wavelength-range options</a></li>
+  <li><a href="#recommended-practice" id="toc-recommended-practice" class="nav-link" data-scroll-target="#recommended-practice">Recommended practice</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul></li>
+  <li><a href="#k-means-clustering" id="toc-k-means-clustering" class="nav-link" data-scroll-target="#k-means-clustering">K-means clustering</a>
+  <ul class="collapse">
+  <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link" data-scroll-target="#how-it-works">How it works</a></li>
+  <li><a href="#strengths" id="toc-strengths" class="nav-link" data-scroll-target="#strengths">Strengths</a></li>
+  <li><a href="#what-to-watch-for" id="toc-what-to-watch-for" class="nav-link" data-scroll-target="#what-to-watch-for">What to watch for</a></li>
+  <li><a href="#good-practice" id="toc-good-practice" class="nav-link" data-scroll-target="#good-practice">Good practice</a></li>
+  </ul></li>
+  <li><a href="#band-maths-and-indices" id="toc-band-maths-and-indices" class="nav-link" data-scroll-target="#band-maths-and-indices">Band maths and indices</a>
+  <ul class="collapse">
+  <li><a href="#why-simple-ratios-work" id="toc-why-simple-ratios-work" class="nav-link" data-scroll-target="#why-simple-ratios-work">Why simple ratios work</a></li>
+  <li><a href="#corespecviewer-syntax" id="toc-corespecviewer-syntax" class="nav-link" data-scroll-target="#corespecviewer-syntax">CoreSpecViewer syntax</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  <li><a href="#what-to-watch-for-1" id="toc-what-to-watch-for-1" class="nav-link" data-scroll-target="#what-to-watch-for-1">What to watch for</a></li>
+  </ul></li>
+  <li><a href="#missing-masked-and-unclassified-data" id="toc-missing-masked-and-unclassified-data" class="nav-link" data-scroll-target="#missing-masked-and-unclassified-data">Missing, masked and unclassified data</a></li>
+  </ul></li>
+  <li><a href="#downhole" id="toc-downhole" class="nav-link" data-scroll-target="#downhole">Downhole</a>
+  <ul class="collapse">
+  <li><a href="#the-corespecviewer-downhole-dataset" id="toc-the-corespecviewer-downhole-dataset" class="nav-link" data-scroll-target="#the-corespecviewer-downhole-dataset">The CoreSpecViewer downhole dataset</a>
+  <ul class="collapse">
+  <li><a href="#how-it-is-built" id="toc-how-it-is-built" class="nav-link" data-scroll-target="#how-it-is-built">How it is built</a></li>
+  <li><a href="#two-routes-to-a-downhole-log" id="toc-two-routes-to-a-downhole-log" class="nav-link" data-scroll-target="#two-routes-to-a-downhole-log">Two routes to a downhole log</a></li>
+  <li><a href="#things-to-keep-in-mind-1" id="toc-things-to-keep-in-mind-1" class="nav-link" data-scroll-target="#things-to-keep-in-mind-1">Things to keep in mind</a></li>
+  </ul></li>
+  <li><a href="#downhole-resampling" id="toc-downhole-resampling" class="nav-link" data-scroll-target="#downhole-resampling">Downhole resampling</a>
+  <ul class="collapse">
+  <li><a href="#why-resample" id="toc-why-resample" class="nav-link" data-scroll-target="#why-resample">Why resample</a></li>
+  <li><a href="#how-corespecviewer-resamples" id="toc-how-corespecviewer-resamples" class="nav-link" data-scroll-target="#how-corespecviewer-resamples">How CoreSpecViewer resamples</a></li>
+  <li><a href="#choosing-the-interval" id="toc-choosing-the-interval" class="nav-link" data-scroll-target="#choosing-the-interval">Choosing the interval</a></li>
+  <li><a href="#averaging-positions" id="toc-averaging-positions" class="nav-link" data-scroll-target="#averaging-positions">Averaging positions</a></li>
+  <li><a href="#exports" id="toc-exports" class="nav-link" data-scroll-target="#exports">Exports</a></li>
+  </ul></li>
+  <li><a href="#what-mineral-fractions-mean" id="toc-what-mineral-fractions-mean" class="nav-link" data-scroll-target="#what-mineral-fractions-mean">What mineral fractions mean</a>
+  <ul class="collapse">
+  <li><a href="#how-fractions-are-calculated" id="toc-how-fractions-are-calculated" class="nav-link" data-scroll-target="#how-fractions-are-calculated">How fractions are calculated</a></li>
+  <li><a href="#the-dominant-mineral" id="toc-the-dominant-mineral" class="nav-link" data-scroll-target="#the-dominant-mineral">The dominant mineral</a></li>
+  <li><a href="#what-a-fraction-can-and-cannot-tell-you" id="toc-what-a-fraction-can-and-cannot-tell-you" class="nav-link" data-scroll-target="#what-a-fraction-can-and-cannot-tell-you">What a fraction can and cannot tell you</a></li>
+  <li><a href="#good-practice-1" id="toc-good-practice-1" class="nav-link" data-scroll-target="#good-practice-1">Good practice</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#corespecviewer-nuts-and-bolts" id="toc-corespecviewer-nuts-and-bolts" class="nav-link" data-scroll-target="#corespecviewer-nuts-and-bolts">CoreSpecViewer nuts and bolts</a>
+  <ul class="collapse">
+  <li><a href="#data-model" id="toc-data-model" class="nav-link" data-scroll-target="#data-model">Data model</a>
+  <ul class="collapse">
+  <li><a href="#what-is-in-a-box" id="toc-what-is-in-a-box" class="nav-link" data-scroll-target="#what-is-in-a-box">What is in a box?</a></li>
+  <li><a href="#reading-product-names" id="toc-reading-product-names" class="nav-link" data-scroll-target="#reading-product-names">Reading product names</a></li>
+  <li><a href="#what-depends-on-what" id="toc-what-depends-on-what" class="nav-link" data-scroll-target="#what-depends-on-what">What depends on what</a></li>
+  </ul></li>
+  <li><a href="#temporary-versus-saved-products" id="toc-temporary-versus-saved-products" class="nav-link" data-scroll-target="#temporary-versus-saved-products">Temporary versus saved products</a>
+  <ul class="collapse">
+  <li><a href="#how-it-works-1" id="toc-how-it-works-1" class="nav-link" data-scroll-target="#how-it-works-1">How it works</a></li>
+  <li><a href="#provenance-and-lineage" id="toc-provenance-and-lineage" class="nav-link" data-scroll-target="#provenance-and-lineage">Provenance and lineage</a></li>
+  <li><a href="#box-level-versus-hole-level-work" id="toc-box-level-versus-hole-level-work" class="nav-link" data-scroll-target="#box-level-versus-hole-level-work">Box-level versus hole-level work</a></li>
+  <li><a href="#settings-are-separate" id="toc-settings-are-separate" class="nav-link" data-scroll-target="#settings-are-separate">Settings are separate</a></li>
+  <li><a href="#good-practice-2" id="toc-good-practice-2" class="nav-link" data-scroll-target="#good-practice-2">Good practice</a></li>
+  </ul></li>
+  <li><a href="#archiving-and-reproducibility" id="toc-archiving-and-reproducibility" class="nav-link" data-scroll-target="#archiving-and-reproducibility">Archiving and reproducibility</a>
+  <ul class="collapse">
+  <li><a href="#what-is-kept" id="toc-what-is-kept" class="nav-link" data-scroll-target="#what-is-kept">What is kept?</a></li>
+  <li><a href="#what-happens-when-you-open-one" id="toc-what-happens-when-you-open-one" class="nav-link" data-scroll-target="#what-happens-when-you-open-one">What happens when you open one?</a></li>
+  <li><a href="#an-archive-is-not-a-backup-of-the-raw-data" id="toc-an-archive-is-not-a-backup-of-the-raw-data" class="nav-link" data-scroll-target="#an-archive-is-not-a-backup-of-the-raw-data">An archive is not a backup of the raw data</a></li>
+  <li><a href="#what-to-keep-with-a-finished-project" id="toc-what-to-keep-with-a-finished-project" class="nav-link" data-scroll-target="#what-to-keep-with-a-finished-project">What to keep with a finished project</a></li>
+  <li><a href="#good-practice-3" id="toc-good-practice-3" class="nav-link" data-scroll-target="#good-practice-3">Good practice</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#glossary" id="toc-glossary" class="nav-link" data-scroll-target="#glossary">Glossary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">CoreSpecViewer; key concepts for geologists</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This primer covers some of the concepts a geologist needs to use <a href="https://github.com/Russjas/CoreSpecViewer">CoreSpecViewer</a> and read its outputs safely.</p>
+<p>These explanations are neither comprehensive nor authoritative, and I would always recommend further reading of published literature.</p>
+<p>Unfamiliar terms are listed in the <a href="#glossary">Glossary</a>.</p>
+<p>Default values quoted in these documents come from the app’s source code (<code>app/config.py</code> and <code>app/spectral_ops/</code>) as of December 2026. Settings can be changed in the app, so check the Settings dialog for the values actually used on a project.</p>
+<p>The CoreSpecViewer design philosophy assumed this flavour of workflow:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/Workflow-Diagram.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="CoreSpecViewer conceptual workflow"><img src="concepts-ims/Workflow-Diagram.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="CoreSpecViewer conceptual workflow"></a></p>
+</figure>
+</div>
+<figcaption>CoreSpecViewer conceptual workflow</figcaption>
+</figure>
+</div>
+<section id="concepts" class="level1">
+<h1>Concepts</h1>
+<p><em>Hyperspectral concepts</em><br>
+<a href="#hyperspectral-images-and-what-the-sensors-can-see">Hyperspectral images and what the sensors can see</a><br>
+<a href="#absorption-features">Absorption features</a><br>
+<a href="#spectral-resolution-and-band-spacing">Spectral resolution and band spacing</a><br>
+<a href="#signal-and-noise">Signal and noise</a><br>
+<a href="#mixed-pixels">Mixed pixels</a></p>
+<p><em>Pre-processing concepts</em><br>
+<a href="#reflectance-correction">Reflectance correction</a><br>
+<a href="#smoothing">Smoothing</a><br>
+<a href="#continuum-removal-and-absorption-depth">Continuum removal and absorption depth</a><br>
+<a href="#masking">Masking</a><br>
+<a href="#unwrapping-and-depth-registration">Unwrapping and depth registration</a><br>
+<a href="#envi-format-and-lumo-folder-structure">ENVI format and Lumo folder structure</a></p>
+<p><em>Processing and interpretation concepts</em><br>
+<a href="#false-colour-images">False colour images</a><br>
+<a href="#minimum-wavelength-feature-mapping">Minimum-wavelength feature mapping</a><br>
+<a href="#spectral-libraries-and-collections">Spectral libraries and collections</a><br>
+<a href="#library-matching-and-winner-takes-all">Library matching and winner-takes-all</a><br>
+<a href="#k-means-clustering">K-means clustering</a><br>
+<a href="#band-maths-and-indices">Band maths and indices</a><br>
+<a href="#missing-masked-and-unclassified-data">Missing, masked and unclassified data</a></p>
+<p><em>Downhole concepts</em><br>
+<a href="#the-corespecviewer-downhole-dataset">The CoreSpecViewer downhole dataset</a><br>
+<a href="#downhole-resampling">Downhole resampling</a><br>
+<a href="#what-mineral-fractions-mean">What mineral fractions mean</a></p>
+<p><em>CoreSpecViewer nuts and bolts</em><br>
+<a href="#data-model">Data model</a><br>
+<a href="#temporary-versus-saved-products">Temporary versus saved products</a><br>
+<a href="#archiving-and-reproducibility">Archiving and reproducibility</a></p>
+</section>
+<section id="hyperspectral-concepts" class="level1">
+<h1>Hyperspectral concepts</h1>
+<section id="hyperspectral-images-and-what-the-sensors-can-see" class="level2">
+<h2 class="anchored" data-anchor-id="hyperspectral-images-and-what-the-sensors-can-see">Hyperspectral images and what the sensors can see</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/electromagnetic-spectrum.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The electromagnetic spectrum"><img src="../CoreSpecViewer-practical-training/images/electromagnetic-spectrum.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="The electromagnetic spectrum"></a></p>
+</figure>
+</div>
+<figcaption>The electromagnetic spectrum<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></figcaption>
+</figure>
+</div>
+<p>Hyperspectral images sample the electromagnetic spectrum across a much broader region than traditional visual light images, and a full spectrum is obtained for each pixel in the image.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/hyperspectral-cube.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="A hyperspectral cube"><img src="../CoreSpecViewer-practical-training/images/hyperspectral-cube.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="A hyperspectral cube"></a></p>
+</figure>
+</div>
+<figcaption>A hyperspectral cube<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></figcaption>
+</figure>
+</div>
+<p>A hyperspectral image stores a full reflectance spectrum in every pixel, so a single core-box scan is a three-dimensional “cube”: two spatial dimensions plus a spectral dimension of a few hundred narrow wavelength bands. An ordinary photo records three broad bands (red, green, blue); a SWIR core scanner typically records around 250–290 bands, each roughly 6–10 nm wide.</p>
+<p>Typically, core scanners are push-broom <a href="https://en.wikipedia.org/wiki/Push_broom_scanner">(line-scan)</a> cameras. The camera images one line across the tray at a time, spreading the light from each point into a spectrum on the detector. The tray moves under the camera and the lines are stacked into an image. Pixel size is set by camera optics and tray speed, commonly 0.5–1.5 mm on core.</p>
+<section id="as-a-geologist-why-do-i-care" class="level4">
+<h4 class="anchored" data-anchor-id="as-a-geologist-why-do-i-care">As a geologist, why do I care?</h4>
+<p>Minerals absorb light at wavelengths set by their chemistry and crystal structure.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Range</th>
+<th>Wavelengths</th>
+<th>Detects well</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VNIR (visible to near-infrared)</td>
+<td>~400–1000 nm</td>
+<td>Fe³⁺ and Fe²⁺ in oxides, hydroxides and some silicates; rare-earth elements</td>
+</tr>
+<tr class="even">
+<td>SWIR (short-wave infrared)</td>
+<td>~1000–2500 nm</td>
+<td>OH, H₂O, CO₃, Al-OH, Mg-OH, Fe-OH, NH₄: micas, clays, chlorite, carbonates, sulfates, amphiboles, epidote, talc</td>
+</tr>
+<tr class="odd">
+<td>MWIR (mid-wave infrared)</td>
+<td>~2500–5000 nm</td>
+<td>Stronger carbonate features, sulfates, some phosphates and silicate overtones</td>
+</tr>
+<tr class="even">
+<td>LWIR/TIR (thermal infrared)</td>
+<td>~7000–14000 nm</td>
+<td>Quartz, feldspars, garnet, pyroxene</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="interpretation-considerations" class="level4">
+<h4 class="anchored" data-anchor-id="interpretation-considerations">Interpretation considerations</h4>
+<p>Many important minerals are inactive or featureless in VNIR–SWIR: quartz, feldspars, most sulphides, magnetite and many anhydrous silicates. Sulphides and magnetite mainly darken the spectrum. A blank or “unclassified” result can therefore mean the rock is dominated by SWIR-inactive minerals, not that nothing is there. Quartz veins, sulphide zones and fresh granite often look “empty” on SWIR maps.</p>
+</section>
+<section id="in-corespecviewer" class="level4">
+<h4 class="anchored" data-anchor-id="in-corespecviewer">In CoreSpecViewer</h4>
+<p>CoreSpecViewer was built to accept core-scanning data in ENVI files, either raw data and references or <a href="#reflectance-correction">pre-calculated reflectance</a>.<br>
+The sensor type is read from the ENVI header or file metadata during the first opening, and CoreSpecViewer will adjust the processing parameters to suit known sensors. The list of recognised sensors is not exhaustive, and you may need to manually set the parameters for your sensor.</p>
+</section>
+</section>
+<section id="absorption-features" class="level2">
+<h2 class="anchored" data-anchor-id="absorption-features">Absorption features</h2>
+<p>An absorption feature is a dip in a spectrum where a mineral has absorbed light instead of reflecting it. Features are the evidence behind every mineral identification in hyperspectral data, so it helps to know where they come from and what each part of one can tell you.</p>
+<section id="what-causes-them" class="level3">
+<h3 class="anchored" data-anchor-id="what-causes-them">What causes them</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Process</th>
+<th>What happens</th>
+<th>Where it shows</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Electronic</td>
+<td>Light moves electrons between energy levels, mostly in metal ions</td>
+<td>VNIR, and into the short end of the SWIR</td>
+<td>Broad Fe²⁺ and Fe³⁺ features; narrow rare-earth features</td>
+</tr>
+<tr class="even">
+<td>Vibrational</td>
+<td>Light makes chemical bonds stretch and bend</td>
+<td>SWIR, MWIR and LWIR</td>
+<td>OH, H₂O and CO₃ features</td>
+</tr>
+</tbody>
+</table>
+<p>The strongest vibrational absorptions are in the MWIR and LWIR. What we see in the SWIR are weaker overtones and combinations of them. A mineral needs the right kind of bond to show a SWIR feature, which is why quartz and feldspar do not.</p>
+</section>
+<section id="what-to-look-at" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-look-at">What to look at</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>What it mostly reflects</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Position</strong> (nm)</td>
+<td>Which bond is absorbing, and which cations surround it. This is the most diagnostic property</td>
+</tr>
+<tr class="even">
+<td><strong>Depth</strong></td>
+<td>How strongly the light is absorbed. Affected by abundance, grain size, mixing and dark minerals</td>
+</tr>
+<tr class="odd">
+<td><strong>Width</strong></td>
+<td>The type of absorption and how ordered the structure is. Electronic features are broad; well-ordered OH features are narrow</td>
+</tr>
+<tr class="even">
+<td><strong>Shape</strong></td>
+<td>Symmetry, shoulders and doublets. Often shows overlapping features or crystallinity</td>
+</tr>
+</tbody>
+</table>
+<p>Small changes in position can record mineral chemistry (see <a href="#minimum-wavelength-feature-mapping">Minimum-wavelength feature mapping</a>).</p>
+</section>
+<section id="one-feature-is-rarely-enough" class="level3">
+<h3 class="anchored" data-anchor-id="one-feature-is-rarely-enough">One feature is rarely enough</h3>
+<p>Many minerals share a feature, so minerals are identified by their combination of features. Positions here are approximate:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mineral</th>
+<th>Main features (nm)</th>
+<th>What separates it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>White mica</td>
+<td>2200, 2350, 2440</td>
+<td>Single 2200 feature with weaker features at longer wavelengths</td>
+</tr>
+<tr class="even">
+<td>Kaolinite</td>
+<td>2165 and 2205</td>
+<td>The doublet</td>
+</tr>
+<tr class="odd">
+<td>Chlorite</td>
+<td>2250 and 2340</td>
+<td>The two together</td>
+</tr>
+<tr class="even">
+<td>Calcite</td>
+<td>2340</td>
+<td>No 2250 feature</td>
+</tr>
+<tr class="odd">
+<td>Water-bearing minerals</td>
+<td>1400 and 1900</td>
+<td>1900 needs molecular water; 1400 can come from OH or water</td>
+</tr>
+</tbody>
+</table>
+<p>A missing feature is evidence too. A 2340 nm feature without one at 2250 nm points away from chlorite.</p>
+</section>
+</section>
+<section id="spectral-resolution-and-band-spacing" class="level2">
+<h2 class="anchored" data-anchor-id="spectral-resolution-and-band-spacing">Spectral resolution and band spacing</h2>
+<p>Spectral resolution is how finely a sensor can separate one wavelength from another. It limits which features can be told apart, and how small a wavelength shift you should believe.</p>
+<section id="two-different-numbers" class="level3">
+<h3 class="anchored" data-anchor-id="two-different-numbers">Two different numbers</h3>
+<ul>
+<li><strong>Band spacing</strong> is the distance between the centres of neighbouring bands.</li>
+<li><strong>Band width</strong> is the range of wavelengths each band collects, usually given as FWHM (full width at half maximum).</li>
+</ul>
+<p>They are not the same, and the width is often larger than the spacing. The bands then overlap, so neighbouring values are not fully independent. Adding more bands at the same width makes a smoother-looking curve, but does not reveal finer detail.</p>
+</section>
+<section id="why-it-matters" class="level3">
+<h3 class="anchored" data-anchor-id="why-it-matters">Why it matters</h3>
+<ul>
+<li><strong>Narrow features are blurred.</strong> A feature narrower than the band width is recorded as wider and shallower than it really is.</li>
+<li><strong>Close features merge.</strong> Two features need to be further apart than the band width to be separated reliably. The kaolinite doublet is the classic test.</li>
+<li><strong>Smoothing adds to the blur.</strong> The effective resolution after <a href="#smoothing">smoothing</a> is coarser than the sensor’s own.</li>
+</ul>
+</section>
+<section id="how-small-a-shift-can-i-trust" class="level3">
+<h3 class="anchored" data-anchor-id="how-small-a-shift-can-i-trust">How small a shift can I trust?</h3>
+<p>Fitting a curve through several bands gives a position between band centres, so a map can report shifts smaller than the band spacing. Whether they are real depends on the noise and on the sensor’s wavelength calibration. Decimal places in a position value are not a measure of accuracy.</p>
+<p>A shift is more believable when it:</p>
+<ul>
+<li>appears across many neighbouring pixels</li>
+<li>follows the geology, not the scan direction or the box edges</li>
+<li>is present in deep, clean features as well as weak ones</li>
+</ul>
+</section>
+<section id="comparing-sensors" class="level3">
+<h3 class="anchored" data-anchor-id="comparing-sensors">Comparing sensors</h3>
+<p>The same rock scanned on two instruments will not give identical spectra. Feature depths, and sometimes positions, will differ slightly. Be careful when joining datasets from different sensors, even where both are called SWIR.</p>
+<section id="in-corespecviewer-1" class="level4">
+<h4 class="anchored" data-anchor-id="in-corespecviewer-1">In CoreSpecViewer</h4>
+<p>Wavelengths are read from the ENVI header. If band widths are in the header they are kept as metadata, but they are not used in any calculation. Library spectra are matched to the camera’s bands by simple interpolation, which does not blur them to the camera’s resolution. A sharp library feature can therefore look sharper than the same feature in your core. Spectra taken from your own core do not have this problem.</p>
+</section>
+</section>
+</section>
+<section id="signal-and-noise" class="level2">
+<h2 class="anchored" data-anchor-id="signal-and-noise">Signal and noise</h2>
+<p>Every measured spectrum is the rock’s real response plus some random error. The balance between them, the signal-to-noise ratio (SNR), decides whether a small feature can be believed.</p>
+<section id="where-noise-comes-from" class="level3">
+<h3 class="anchored" data-anchor-id="where-noise-comes-from">Where noise comes from</h3>
+<ul>
+<li><strong>The detector:</strong> electronic noise is always present, even with the shutter closed.</li>
+<li><strong>Low light:</strong> dark rock, shadow and cracks return little light, so the same noise is a larger share of the signal.</li>
+<li><strong>The ends of the range:</strong> detector sensitivity and lamp output both fall off, so the first and last bands are the noisiest.</li>
+</ul>
+<p>Bright quartz and dark sulphide in the same tray can have very different SNR, even though they were scanned together.</p>
+</section>
+<section id="noise-can-look-like-a-feature" class="level3">
+<h3 class="anchored" data-anchor-id="noise-can-look-like-a-feature">Noise can look like a feature</h3>
+<p>Every spectrum has a lowest point, even one with no absorption. Continuum removal and curve fitting will find it and give it a position, whether or not it means anything. The risk is greatest in dark or featureless core.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>A real feature</th>
+<th>Noise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Spans several neighbouring bands</td>
+<td>Often one or two bands wide</td>
+</tr>
+<tr class="even">
+<td>Appears in neighbouring pixels</td>
+<td>Speckled, with no pattern</td>
+</tr>
+<tr class="odd">
+<td>Sits at a sensible position for a mineral</td>
+<td>Positions scattered across the whole search window</td>
+</tr>
+<tr class="even">
+<td>Comes with the mineral’s other features</td>
+<td>Stands alone</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="random-and-systematic-errors-are-different" class="level3">
+<h3 class="anchored" data-anchor-id="random-and-systematic-errors-are-different">Random and systematic errors are different</h3>
+<p>Averaging reduces random noise by the square root of the number of spectra, so 100 similar pixels give about 10 times less noise than one. This is why region averages and downhole profiles look so much cleaner.</p>
+<p>Averaging does not remove systematic errors, such as a dirty white reference or poor wavelength calibration. These repeat in the same place every time, often as stripes along the tray, and can look convincingly real.</p>
+<section id="in-corespecviewer-2" class="level4">
+<h4 class="anchored" data-anchor-id="in-corespecviewer-2">In CoreSpecViewer</h4>
+<p>CoreSpecViewer does not report an SNR. The tools for managing noise are the band trim, smoothing, the mask and the feature detection threshold. None of them replaces looking at the spectra, so double-click pixels in dark areas and patchy parts of a map before interpreting them.</p>
+</section>
+</section>
+</section>
+<section id="mixed-pixels" class="level2">
+<h2 class="anchored" data-anchor-id="mixed-pixels">Mixed pixels</h2>
+<p>Most core pixels contain more than one mineral, so most spectra are mixtures. This limits every method that tries to give a pixel a single name or a single value.</p>
+<section id="why-pixels-are-mixed" class="level3">
+<h3 class="anchored" data-anchor-id="why-pixels-are-mixed">Why pixels are mixed</h3>
+<p>A pixel of about 1 mm on core covers many grains in a fine-grained rock. Even in a coarse rock, a pixel may straddle a vein margin or a grain boundary. The measured spectrum is a combination of every mineral in that footprint.</p>
+</section>
+<section id="mixing-is-not-linear" class="level3">
+<h3 class="anchored" data-anchor-id="mixing-is-not-linear">Mixing is not linear</h3>
+<p>In an intimate mixture of fine grains, light scatters through several grains before returning. Dark or strongly absorbing minerals have an outsized effect: a few percent of a dark phase can suppress features from the rest. SWIR-inactive minerals (quartz, feldspar, sulphides) dilute the features of active ones without adding their own. The strength of a feature is therefore not a direct measure of how much of the mineral is present.</p>
+</section>
+<section id="what-this-does-to-your-results" class="level3">
+<h3 class="anchored" data-anchor-id="what-this-does-to-your-results">What this does to your results</h3>
+<ul>
+<li><strong>Feature positions blend.</strong> Two overlapping absorptions can give a minimum that matches neither mineral.</li>
+<li><strong>Library matches pick one winner.</strong> The label is the closest single reference, and the other minerals in the pixel are not reported.</li>
+<li><strong>Inactive minerals go unseen.</strong> A pixel that is 80% quartz and 20% sericite can look like white mica.</li>
+</ul>
+</section>
+<section id="only-the-surface-is-measured" class="level3">
+<h3 class="anchored" data-anchor-id="only-the-surface-is-measured">Only the surface is measured</h3>
+<p>The scan sees only the top of the core. Weathering, drilling mud, saw marks, moisture and oxidation change spectra without reflecting the rock’s bulk composition. Wet core shows enhanced water features near 1400 and 1900 nm.</p>
+</section>
+</section>
+</section>
+<section id="pre-processing" class="level1">
+<h1>Pre-Processing</h1>
+<section id="reflectance-correction" class="level2">
+<h2 class="anchored" data-anchor-id="reflectance-correction">Reflectance correction</h2>
+<p>Reflectance is the fraction of incoming light a surface returns at each wavelength, and it is the only quantity that can be compared between scans, instruments and spectral libraries. The camera does not measure reflectance directly. It records raw digital numbers that mix the rock’s response with the lamp spectrum, detector sensitivity and electronic noise.</p>
+<p><strong>Reflectance correction.</strong> Two reference frames are captured with each scan:</p>
+<ul>
+<li><strong>White reference:</strong> a calibrated panel of near-100% reflectance (usually Spectralon), recording what “all light returned” looks like.</li>
+<li><strong>Dark reference:</strong> a frame with the shutter closed, recording the detector’s signal with no light.</li>
+</ul>
+<p>CoreSpecViewer converts each pixel using:</p>
+<p><span class="math display">\[
+R = \frac{\text{data} - {\text{dark}}}{{\text{white}} - {\text{dark}}} \times 100
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/pixel-data.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Reflectance corrected pixel spectrum"><img src="../CoreSpecViewer-practical-training/images/pixel-data.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Reflectance corrected pixel spectrum"></a></p>
+</figure>
+</div>
+<figcaption>Reflectance corrected pixel spectrum</figcaption>
+</figure>
+</div>
+<p>The white and dark frames are averaged along the scan direction, giving one reference value per detector column and band. Negative results are set to 0. <strong>Reflectance is stored in percent (0–100), not as a fraction (0–1).</strong> This matters when exporting spectra to other software and for <a href="#continuum-removal-and-absorption-depth">continuum removal</a>.</p>
+<p>Detector sensitivity falls at the ends of each sensor’s range, so the outer bands are noisier. It is best practice to clip these bands before further processing.</p>
+<section id="what-can-go-wrong" class="level4">
+<h4 class="anchored" data-anchor-id="what-can-go-wrong">What can go wrong?</h4>
+<ul>
+<li><strong>Saturation:</strong> very bright surfaces (white quartz, calcite, wet core with glare) can exceed the detector’s range and clip the spectrum flat.</li>
+<li><strong>Shadows and cracks:</strong> low signal gives noisy spectra that can fall below the dark level.</li>
+<li><strong>Bad references:</strong> a dirty, scratched or shadowed white panel biases every pixel in the affected columns, producing stripes along the tray.</li>
+<li><strong>Illumination geometry:</strong> broken or rounded core surfaces reflect differently from flat sawn faces, changing brightness but not absorption positions.</li>
+</ul>
+<p>Errors here carry through every later step, so it is worth checking a few spectra before processing a whole hole.</p>
+</section>
+<section id="in-corespecviewer-3" class="level4">
+<h4 class="anchored" data-anchor-id="in-corespecviewer-3">In CoreSpecViewer</h4>
+<p>CoreSpecViewer handles this in the background when you load a scan. The reflectance correction is performed using the references provided.</p>
+<p>CoreSpecViewer trims a fixed number of bands by sensor type - if it is a recognised sensor. The Specim SWIR3 default keeps bands 13 to 262; the MWIR (FX50) default keeps 5 to 142; FENIX drops 20 at each end. These are editable in Settings. If the sensor is not recognised, the first and last 5 bands are clipped - you might be better checking your signal to noise per band for your sensor and manually setting the trim in CoreSpecViewer.</p>
+</section>
+</section>
+<section id="smoothing" class="level2">
+<h2 class="anchored" data-anchor-id="smoothing">Smoothing</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/Smoothing.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Smoothing methods"><img src="concepts-ims/Smoothing.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Smoothing methods"></a></p>
+</figure>
+</div>
+<figcaption>Smoothing methods</figcaption>
+</figure>
+</div>
+<p>CoreSpecViewer smooths every spectrum with a Savitzky–Golay filter before continuum removal, reducing band-to-band noise while keeping the shape of absorption features. Every feature map, match and cluster is calculated from this smoothed data (the <code>savgol</code> dataset), so the smoothing settings affect all results.</p>
+<p>A window of neighbouring bands slides along the spectrum. At each position, a low-order polynomial is fitted through the bands in the window and the centre value is replaced by the fitted value. Unlike a simple running average, this preserves the depth and position of features better because a curve, not a flat line, is fitted.</p>
+<p><strong>The two settings.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Default</th>
+<th>Larger value</th>
+<th>Smaller value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Window (bands, odd number)</td>
+<td>11</td>
+<td>Smoother, but narrow features become shallower and wider</td>
+<td>Keeps detail, more noise</td>
+</tr>
+<tr class="even">
+<td>Polynomial order</td>
+<td>2</td>
+<td>Follows sharp features more closely, removes less noise</td>
+<td>Stronger smoothing</td>
+</tr>
+</tbody>
+</table>
+<p>With SWIR band spacing of about 6 nm, an 11-band window spans roughly 60 nm. That is comparable to the width of many SWIR features. As can be seen in the image, there are many many methods to smooth data. If there is a strong need for a different method, this <em>could</em> be implemented in CoreSpecViewer.</p>
+<p><strong>What to watch for.</strong></p>
+<ul>
+<li><strong>Narrow features:</strong> the kaolinite doublet (about 2165 and 2205 nm) and the 2160W feature are narrow and can be blurred together by a wide window, weakening the distinction between kaolinite and other Al-OH minerals.</li>
+<li><strong>Depth reduction:</strong> heavier smoothing slightly reduces feature depth, so changing settings mid-project makes depths inconsistent.</li>
+<li><strong>Edge effects:</strong> the filter behaves less well at the ends of the spectrum, another reason edge bands are trimmed.</li>
+<li><strong>Noisy data:</strong> dark or low-signal core may need a slightly wider window; check by comparing raw and smoothed spectra.</li>
+</ul>
+<p><strong>Good practice.</strong> Choose settings once at the start of a project and keep them for every hole. Record them alongside results. CoreSpecViewer saves processing parameters in each box’s metadata.</p>
+</section>
+<section id="continuum-removal-and-absorption-depth" class="level2">
+<h2 class="anchored" data-anchor-id="continuum-removal-and-absorption-depth">Continuum removal and absorption depth</h2>
+<p>Continuum removal, sometimes referred to as Convex Hull Quotient, strips out a spectrum’s overall brightness and slope so that individual absorption features can be measured and compared on a common baseline. Without it, a dark rock and a bright rock with the same mineral look very different, and a sloping background shifts apparent feature positions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/CR-pixel.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Continuum-removed pixel spectrum"><img src="../CoreSpecViewer-practical-training/images/CR-pixel.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Continuum-removed pixel spectrum"></a></p>
+</figure>
+</div>
+<figcaption>Continuum-removed pixel spectrum</figcaption>
+</figure>
+</div>
+<p>Picture stretching a rubber band over the top of the spectrum. The band touches the local high points and forms the convex hull, or spectral continuum. Each reflectance value is divided by the hull at that wavelength. The result is 1.0 wherever the spectrum touches the hull and below 1.0 inside absorption features.</p>
+<section id="absorption-depth" class="level4">
+<h4 class="anchored" data-anchor-id="absorption-depth">Absorption depth</h4>
+<p>Depth is how far a feature dips below the hull, conventionally:</p>
+<p><span class="math display">\[
+D = 1 - \frac{R_{\text{feature}}}{R_{\text{continuum}}}
+\]</span></p>
+<p>A depth of 0.2 means the spectrum at the feature minimum is 20% below the hull. Depth rises with the amount of the absorbing mineral, but also with grain size, crystallinity and how much SWIR-inactive or dark material dilutes it.</p>
+</section>
+<section id="limitations-of-continuum-removal" class="level4">
+<h4 class="anchored" data-anchor-id="limitations-of-continuum-removal">Limitations of continuum removal</h4>
+<p>The hull depends on the wavelength range used. Broad overlapping features (for example the 1900 nm water feature next to 2200 nm) can pull the hull down and make neighbouring features look shallower. Library spectra are continuum-removed the same way before <a href="#library-matching-and-winner-takes-all">library matching</a>.</p>
+</section>
+<section id="in-corespecviewer-4" class="level4">
+<h4 class="anchored" data-anchor-id="in-corespecviewer-4">In CoreSpecViewer</h4>
+<p>CoreSpecViewer calculates the continuum removed full image, after smoothing, when processing from raw. The image is then cached on disc, as the <code>savgol_cr</code> dataset, for memmap access during further processing. <a href="../../notes/hyperspectra-data-big.html">This post</a> discusses disk caching in more detail.</p>
+<section id="the-corespecviewer-depth-scale" class="level5">
+<h5 class="anchored" data-anchor-id="the-corespecviewer-depth-scale">The CoreSpecViewer depth scale</h5>
+<p>The app deliberately pins version 0.2 of the <code>gfit</code> library, which shifts each spectrum to a positive minimum before dividing by the hull. Newer versions divide the raw signal and give true band depths. Because reflectance is stored in percent, the difference is large: on the project’s test data, CoreSpecViewer depths are internally consistent, but different from the true band depth. The feature detection threshold (default 0.1) is calibrated to this scale.</p>
+<p>What this means in practice:</p>
+<ul>
+<li>Depths are consistent <strong>within</strong> CoreSpecViewer and can be compared between boxes and holes processed with it.</li>
+<li>Depths are <strong>not</strong> comparable with TSG, hylite<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, ENVI or published band-depth values.</li>
+<li>Absorption <strong>positions</strong> are unaffected; only the depth scale differs.</li>
+<li>If the library version is ever upgraded, all previously saved depth maps change scale.</li>
+</ul>
+<p>CoreSpecViewer applies this to every pixel after smoothing, saving the result as the <code>savgol_cr</code> dataset.</p>
+</section>
+</section>
+</section>
+<section id="masking" class="level2">
+<h2 class="anchored" data-anchor-id="masking">Masking</h2>
+<p>A mask marks which pixels are core and which are not, and every statistic, map and downhole log in CoreSpecViewer is calculated only from unmasked core pixels. A poor mask puts core box, labels and shadows into your mineral fractions and breaks depth registration.</p>
+<p><strong>What should be masked.</strong></p>
+<ul>
+<li>Any visible core box, sides, base etc</li>
+<li>Depth blocks, spacers, labels and tags</li>
+<li>Empty gaps from core loss or removed samples</li>
+<li>Deep shadows and cracks where the signal is too low to trust</li>
+<li>Optionally, rubble or crushed zones that should not be registered to depth</li>
+</ul>
+<p>In the app, a masked pixel has the value 1 and a core pixel 0. Masked pixels show as blank in maps.</p>
+<section id="masking-tools" class="level4">
+<h4 class="anchored" data-anchor-id="masking-tools">Masking tools</h4>
+<p>Masking is one of the more time consuming pre-processing operations. There are numerous methods to automate this, but they all require inspection and correction to a greater or lesser degree.</p>
+<p>CoreSpecViewer offers several ways to build a mask, usually used in combination:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>What it does</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>New mask / Enhance mask</td>
+<td>Click a pixel; every pixel whose spectrum correlates with it is masked</td>
+<td>Box and labels, which have distinctive spectra</td>
+</tr>
+<tr class="even">
+<td>Mask region</td>
+<td>Drag a rectangle</td>
+<td>Box ends, labels in a fixed position</td>
+</tr>
+<tr class="odd">
+<td>Freehand mask</td>
+<td>Draw a polygon; mask inside or outside it</td>
+<td>Irregular gaps, rubble</td>
+</tr>
+<tr class="even">
+<td>Mask line</td>
+<td>Add a vertical line</td>
+<td>Separating touching core rows</td>
+</tr>
+<tr class="odd">
+<td>Despeckle</td>
+<td>Removes isolated masked or unmasked specks</td>
+<td>Cleaning up after correlation masking</td>
+</tr>
+<tr class="even">
+<td>Improve</td>
+<td>Heuristic clean-up along core rows</td>
+<td>Straightening ragged row edges</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-layout-panel" data-layout-nrow="4">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/RGB.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="RGB image"><img src="concepts-ims/RGB.webp" class="img-fluid figure-img" alt="RGB image"></a></p>
+<figcaption>RGB image</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/mask_correlation.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Mask produced by pixel correlation"><img src="concepts-ims/mask_correlation.jpg" class="img-fluid figure-img" alt="Mask produced by pixel correlation"></a></p>
+<figcaption>Mask produced by pixel correlation</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/mask_multi_tool.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Mask produced by multiple techniques"><img src="concepts-ims/mask_multi_tool.jpg" class="img-fluid figure-img" alt="Mask produced by multiple techniques"></a></p>
+<figcaption>Mask produced by multiple techniques</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/mask_freehand.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Fully freehand mask"><img src="concepts-ims/mask_freehand.jpg" class="img-fluid figure-img" alt="Fully freehand mask"></a></p>
+<figcaption>Fully freehand mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>The correlation tools are the fastest start. The tray material is usually spectrally uniform, so one click on the tray masks most of it.</p>
+</section>
+<section id="does-it-matter-if-my-mask-isnt-perfect" class="level4">
+<h4 class="anchored" data-anchor-id="does-it-matter-if-my-mask-isnt-perfect">Does it matter if my mask isn’t perfect?</h4>
+<p>Yes, and no. A few dark pixels in a crack, or some unmasked core box aren’t going to ruin your interpretation completely, but;</p>
+<p>After masking, “Calc stats” finds each connected block of core (<a href="#unwrapping-and-depth-registration">Unwrapping and depth registration</a>). If two core rows touch in the mask, they are treated as one piece and unwrapping fails or misorders them. If a row is broken by a spurious masked line, it splits into extra pieces. Small pieces below a minimum width (10 pixels) and area (300 pixels) are ignored by default.</p>
+<p>Mask generously at the edges of core rows, where the curved surface of whole core gives poor spectra. Check the unwrap preview before running hole-wide steps. Save the mask: it is reused for every derived product.</p>
+</section>
+</section>
+<section id="unwrapping-and-depth-registration" class="level2">
+<h2 class="anchored" data-anchor-id="unwrapping-and-depth-registration">Unwrapping and depth registration</h2>
+<p>Unwrapping turns the several rows of core in a tray into one continuous strip, and depth registration assigns a downhole depth to every row of that strip. Together they convert a box photograph into a log, and an error here shifts every downhole result.</p>
+<section id="how-unwrapping-works" class="level3">
+<h3 class="anchored" data-anchor-id="how-unwrapping-works">How unwrapping works</h3>
+<ol type="1">
+<li>The mask (see <a href="#masking">Masking</a>) is eroded and the connected blocks of core are found (“Calc stats” buttons).</li>
+<li>Each block is assigned to a lane, meaning one physical row of the tray.</li>
+<li>Lanes are put in reading order using the box convention.</li>
+<li>Lanes are stacked end to end into a single strip.</li>
+</ol>
+<p>Pieces lying side by side in the same lane keep their relative positions and share the same depths. Only rows that contain core are kept, so a gap across the full width of a lane is closed up in the unwrapped strip. To keep the missing depth in the log, place a depth anchor on the core at each edge of the gap (see <a href="#depth-registration">Depth registration</a>).</p>
+</section>
+<section id="the-box-reading-convention" class="level3">
+<h3 class="anchored" data-anchor-id="the-box-reading-convention">The box reading convention</h3>
+<p>In my experience, core is typically laid out left to right top to bottom, when facing the long edge of the box, with the core box label on the left. This is only a convention, and I can find very little documentation of it: <a href="https://epg.modot.org/documents/321_Corebox.pdf">The Missouri Departmentment of Transport,</a> does document it but I haven’t seen any other documentation.</p>
+<p><strong>This convention is not universal,</strong> and CoreSpecViewer exposes a number of alternative conventions to unwrap:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Lane order</th>
+<th>Direction within a lane</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>rl_tb (default)</td>
+<td>Right to left</td>
+<td>Top to bottom</td>
+</tr>
+<tr class="even">
+<td>lr_tb</td>
+<td>Left to right</td>
+<td>Top to bottom</td>
+</tr>
+<tr class="odd">
+<td>rl_bt</td>
+<td>Right to left</td>
+<td>Bottom to top</td>
+</tr>
+<tr class="even">
+<td>lr_bt</td>
+<td>Left to right</td>
+<td>Bottom to top</td>
+</tr>
+</tbody>
+</table>
+<p>Here “lanes” are the core rows as they appear in the scanned image, which depends on how the tray was placed on the scanner. A wrong convention reverses or scrambles depth within every box, so check it against a box with a clear marker such as a depth block or distinctive vein.</p>
+</section>
+<section id="depth-registration" class="level3">
+<h3 class="anchored" data-anchor-id="depth-registration">Depth registration</h3>
+<p>Each box must carry four mandatory metadata fields: hole ID, box number, start depth and end depth. Depths are spread along the unwrapped strip between the start and end depth. Depth anchors refine this: click a point in the image (for example a depth block reading) and enter its depth, and the app pins that position.</p>
+</section>
+<section id="sources-of-depth-error" class="level3">
+<h3 class="anchored" data-anchor-id="sources-of-depth-error">Sources of depth error</h3>
+<ul>
+<li><strong>Core loss and gaps:</strong> if gaps are masked but not recorded, the remaining core is stretched to fill the box’s depth range.</li>
+<li><strong>Rubble and spacers:</strong> broken zones packed loosely take more tray length per metre than solid core.</li>
+<li><strong>Metadata errors:</strong> a mistyped start or end depth offsets the whole box.</li>
+<li><strong>Lane order:</strong> a wrong convention or merged lanes.</li>
+<li><strong>Lane assignment:</strong> number of lanes and lane membership are auto-detected, and may be incorrect.</li>
+<li><strong>Scan Orientation:</strong> the box may have been scanned by the operator in an unusual orientation.</li>
+</ul>
+<p>Anchors at depth blocks are the main defence. Expect depth accuracy of centimetres to decimetres, not millimetres, unless the box is well anchored.</p>
+</section>
+<section id="the-core-profile-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="the-core-profile-dataset">The core profile dataset</h3>
+<p>The unwrapping and depth registion of each box allows a full hole profile dataset to be generated. This dataset allows hole-wide operations and visualisations.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/Downhole_profile.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="How a box is reduced to a depth profile"><img src="concepts-ims/Downhole_profile.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="How a box is reduced to a depth profile"></a></p>
+</figure>
+</div>
+<figcaption>How a box is reduced to a depth profile</figcaption>
+</figure>
+</div>
+<p>The per-box profile is generated as in the image, with the boxes in the hole concatenated to form the full hole profile.</p>
+</section>
+</section>
+<section id="envi-format-and-lumo-folder-structure" class="level2">
+<h2 class="anchored" data-anchor-id="envi-format-and-lumo-folder-structure">ENVI format and Lumo folder structure</h2>
+<section id="the-envi-format" class="level3">
+<h3 class="anchored" data-anchor-id="the-envi-format">The ENVI format</h3>
+<p>The ENVI file format is the default for core-scanning data. It began as the native file format of the Environment for Visualising Images (ENVI) software. The simple nature of the file type suited hyperspectral cubes derived from remote sensing projects and the core scanning industry inherited the format.</p>
+<p>The format is owned by NV5 Geospatial, but it is well documented and many open source python libraries support IO, including the widely used <a href="https://gdal.org/en/stable/drivers/raster/envi.html">GDAL</a> and <a href="https://www.spectralpython.net/fileio.html">Spectral Python</a>. <a href="https://github.com/hifexplo/hylite"><em>hylite</em></a> also natively supports ENVI through NumPy.</p>
+<p>The ENVI format is a file pair:</p>
+<ul>
+<li><p><strong><code>.hdr</code> (header):</strong> a small plain-text file you can open in Notepad. It lists image size (samples, lines, bands), data type, byte order, interleave (how pixels and bands are ordered on disk) and the wavelength of each band. <a href="https://www.nv5geospatialsoftware.com/docs/enviheaderfiles.html">Documented here</a>.</p></li>
+<li><p><strong><code>.raw</code> (or <code>.dat</code>, <code>.img</code>):</strong> the binary image data itself, often several gigabytes per box. It cannot be read without the header. It is <a href="https://www.nv5geospatialsoftware.com/docs/ENVIImageFiles.html">documented here</a>.</p></li>
+</ul>
+<p>The ENVI format allows custom fields in the header, and many core-scans use this to include crucial metadata such as hole name, box number and depths. CoreSpecViewer will check the header for these fields before looking at any metadata file. The header is often the only source of the wavelength or FWHM list, it can be problematic if they are missing or incorrect.</p>
+</section>
+<section id="the-lumo-folder-layout" class="level3">
+<h3 class="anchored" data-anchor-id="the-lumo-folder-layout">The Lumo folder layout</h3>
+<p>CoreSpecViewer was designed and built around data acquired on a Specim SisuRock instrument driven by the Lumo acquisition software. As such, the main file discovery path expects the Lumo output structure.</p>
+<p>For a scan with ID <code>BOX_0042</code>, the Lumo structure would be:</p>
+<pre><code>BOX_0042/
+├── capture/
+│   ├── BOX_0042.hdr            image header
+│   ├── BOX_0042.raw            image data
+│   ├── WHITEREF_BOX_0042.hdr   white reference
+│   ├── WHITEREF_BOX_0042.raw
+│   ├── DARKREF_BOX_0042.hdr    dark reference
+│   └── DARKREF_BOX_0042.raw
+└── metadata/
+    └── BOX_0042.xml            hole, box and depth information</code></pre>
+<p>Lumo also writes <code>.log</code> files, which are useful but not essential. The XML metadata supplies the hole ID, box number and depths needed for <a href="#unwrapping-and-depth-registration">depth registration</a>. These are mandatory metadata fields, and if CoreSpecViewer cant find them it will ask you to enter tham. For batch processing (“Process Raw Multibox”), the app searches a parent folder for every scan folder and skips the <code>capture</code>, <code>metadata</code> and <code>calibrations</code> subfolders.</p>
+</section>
+<section id="non-lumo-data" class="level3">
+<h3 class="anchored" data-anchor-id="non-lumo-data">Non Lumo data</h3>
+<p>Pre-calculated reflectance from other software can be loaded as a generic ENVI file. FENIX data is recognised by its sensor name. Other systems, such as HyLogger and Corescan, are not yet directly supported.</p>
+</section>
+<section id="what-corespecviewer-writes" class="level3">
+<h3 class="anchored" data-anchor-id="what-corespecviewer-writes">What CoreSpecViewer writes</h3>
+<p>Processed boxes are saved as a folder of files sharing the box’s name, one per product: <code>.npy</code> arrays for cubes and maps, <code>.npz</code> for masked maps, <code>.json</code> for metadata and legends, <code>.jpg</code> thumbnails. For example, <code>BOX_0042_savgol.npy</code> is the smoothed cube and <code>BOX_0042_mask.npy</code> the mask. Large <code>.npy</code> files are memory-mapped, so only the part being viewed is loaded. Cubes can be exported back to ENVI for use in other software.</p>
+<p>Never rename scan files individually; rename whole folders if needed. Keep raw data read-only and write processed output elsewhere. Processed boxes hold several full cubes (cropped, smoothed and continuum-removed), so expect processed output to be several times the size of the raw data.</p>
+</section>
+</section>
+</section>
+<section id="processing-and-interpretation" class="level1">
+<h1>Processing and interpretation</h1>
+<section id="false-colour-images" class="level2">
+<h2 class="anchored" data-anchor-id="false-colour-images">False colour images</h2>
+<p>The colours in a hyperspectral image are not the colours of the rock. A screen can only show red, green and blue, so three wavelengths are chosen and one is assigned to each. The result is a false colour image.</p>
+<section id="that-cant-be-calcite-its-yellow" class="level3">
+<h3 class="anchored" data-anchor-id="that-cant-be-calcite-its-yellow">“That can’t be calcite, it’s yellow”</h3>
+<p>It can. In a SWIR image, none of the three wavelengths is visible to the eye, so colour only shows how bright the rock is in each chosen band compared with the other two.</p>
+<p>In CoreSpecViewer’s default SWIR image, red is the shortest wavelength, green is in the middle and blue is the longest. Calcite is bright at short and middle wavelengths, but absorbs strongly towards the long end. High red, high green and low blue make yellow. The colour is caused by the carbonate absorption, not by a yellow mineral.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Looks</th>
+<th>Brightness in the three bands</th>
+<th>Could mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>White or pale grey</td>
+<td>High in all three</td>
+<td>Bright, with little difference between the bands</td>
+</tr>
+<tr class="even">
+<td>Black or dark grey</td>
+<td>Low in all three</td>
+<td>Dark minerals, shadow or a crack</td>
+</tr>
+<tr class="odd">
+<td>Yellow</td>
+<td>Low in the long band</td>
+<td>Absorption at long wavelengths, such as carbonate</td>
+</tr>
+<tr class="even">
+<td>Red or orange</td>
+<td>Falls steadily with wavelength</td>
+<td>A spectrum sloping down</td>
+</tr>
+<tr class="odd">
+<td>Blue</td>
+<td>Rises with wavelength</td>
+<td>A spectrum sloping up</td>
+</tr>
+</tbody>
+</table>
+<p>These are hints, not identifications. Many different spectra can produce the same colour, because only three of the available bands are used. <strong>Always check the spectrum.</strong></p>
+</section>
+<section id="what-false-colour-is-good-for" class="level3">
+<h3 class="anchored" data-anchor-id="what-false-colour-is-good-for">What false colour is good for</h3>
+<ul>
+<li>Finding your way around the box and spotting changes in the core</li>
+<li>Building and checking a mask</li>
+<li>Choosing where to look at spectra</li>
+</ul>
+</section>
+<section id="how-corespecviewer-makes-its-images" class="level3">
+<h3 class="anchored" data-anchor-id="how-corespecviewer-makes-its-images">How CoreSpecViewer makes its images</h3>
+<p><strong>The default image</strong> uses the first, middle and last bands left after trimming, as red, green and blue. All three are scaled together, from the lowest to the highest value in the image. This keeps the balance between the colours, but means one very bright object, such as a label, can make the rest of the box look dark. Brightness is therefore not directly comparable between boxes, and can change after cropping.</p>
+<p><strong>The display buttons</strong> change only how the image looks, never the data:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Button</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contrast+</td>
+<td>Ignores the darkest and brightest 2% of values, which brings out the core</td>
+</tr>
+<tr class="even">
+<td>Equalize</td>
+<td>Stretches each colour separately to show the most detail. Colours no longer reflect the balance between bands</td>
+</tr>
+<tr class="odd">
+<td>Reset</td>
+<td>Returns to the original image</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Your own image.</strong> “Create custom false colour” lets you choose the three bands. Placing bands on absorption features makes the colours more useful. For example, with red at 2200 nm, green at 2100 nm and blue at 2340 nm:</p>
+<ul>
+<li>white mica absorbs red, so it shifts towards cyan</li>
+<li>carbonate absorbs blue, so it shifts towards yellow</li>
+<li>rock with neither feature stays close to grey</li>
+</ul>
+<p>The shifts can be subtle, because the features are small compared with the overall brightness. A ratio from <a href="#band-maths-and-indices">Band maths</a> is often clearer.</p>
+</section>
+<section id="other-colours-in-the-app" class="level3">
+<h3 class="anchored" data-anchor-id="other-colours-in-the-app">Other colours in the app</h3>
+<p>Mineral and cluster maps use a fixed list of 20 colours, given out by class number. A colour has no mineral meaning, the same mineral can have a different colour in another map, and colours repeat after 20 classes. Use the legend.</p>
+<p>Feature maps use a colour scale. Positions of the pre-defined features always use the same range, so those maps can be compared between boxes by eye. Custom features and band-maths maps are scaled to each box.</p>
+</section>
+</section>
+<section id="minimum-wavelength-feature-mapping" class="level2">
+<h2 class="anchored" data-anchor-id="minimum-wavelength-feature-mapping">Minimum-wavelength feature mapping</h2>
+<p>Minimum-wavelength (MWL) mapping finds the exact wavelength of an absorption feature’s lowest point in every pixel. That position can record mineral chemistry, which makes it the most geologically useful output in CoreSpecViewer and the basis of most alteration vectoring with SWIR data.</p>
+<section id="why-position-shifts" class="level3">
+<h3 class="anchored" data-anchor-id="why-position-shifts">Why position shifts</h3>
+<p>An absorption comes from a specific bond vibrating, such as Al-OH, Mg-OH or Ca-CO<sub>3</sub>. When other cations substitute into the crystal, the bond length changes and the feature moves by a few to tens of nanometres. Examples geologists use:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Mineral</th>
+<th>Shorter wavelength means</th>
+<th>Longer wavelength means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>~2200 nm (Al-OH)</td>
+<td>White mica</td>
+<td>Na-rich or Al-rich (paragonite, muscovite, ~2190–2205 nm)</td>
+<td>Fe/Mg-rich phengite (~2210–2225 nm)</td>
+</tr>
+<tr class="even">
+<td>~2250 nm (Fe-OH) and ~2340 nm (Mg-OH)</td>
+<td>Chlorite</td>
+<td>Mg-rich chlorite</td>
+<td>Fe-rich chlorite</td>
+</tr>
+<tr class="odd">
+<td>~2330–2345 nm (CO₃)</td>
+<td>Carbonate</td>
+<td>Dolomite or magnesite (~2300–2325 nm)</td>
+<td>Calcite (~2335–2345 nm)</td>
+</tr>
+</tbody>
+</table>
+<p>Shifts like the white-mica one are widely used to map temperature, fluid chemistry and proximity to mineralisation in porphyry, VMS and orogenic gold systems.</p>
+</section>
+<section id="corespecviewers-pre-defined-features" class="level3">
+<h3 class="anchored" data-anchor-id="corespecviewers-pre-defined-features">CoreSpecViewers pre-defined features</h3>
+<p>CoreSpecViewer defines 29 features, mostly from Laukamp et al.&nbsp;(2021)<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>, named by approximate wavelength with a trailing W (for example 1400W, 2200W, 2350W, 4000W). Each has an expected position range and a wider window used for the continuum and fitting. Features run from 1400 nm to 4920 nm, so MWIR features need MWIR data.</p>
+<p>CoreSpecViewer also exposes a custom feature option, which allows the user to define the region of interest for CR as well as an expected position range.</p>
+</section>
+<section id="fitting-methods" class="level3">
+<h3 class="anchored" data-anchor-id="fitting-methods">Fitting methods</h3>
+<p>The minimum feature position is a function of how a curve is fitted through the band centres.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/feat-extract.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Continuum removed spectra and region-specific continuum removal"><img src="../CoreSpecViewer-practical-training/images/feat-extract.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Continuum removed spectra and region-specific continuum removal"></a></p>
+</figure>
+</div>
+<figcaption>Continuum removed spectra and region-specific continuum removal</figcaption>
+</figure>
+</div>
+<p>The image above shows the spectral region of interest (ROI) for the carbonate feature. The top plot shows the full continuum-removed (CR) spectrum. The left plot shows the shape of the curve for the ROI taken from the full spectrum CR, while the right plot shows the shape of the curve when the ROI is extracted from the original reflectance spectrum before CR of the ROI in isolation.</p>
+<p>It is best practice to use the region-specific continuum removed curve.</p>
+<p>You will note that while the curves have different shapes, the minimum position is the same - this is not always the case.</p>
+<p>The minimums shown above are just taken from the datapoints, a simple minimum search algorithm.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/Feature-fits.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Fitting different curves to observed points"><img src="../CoreSpecViewer-practical-training/images/Feature-fits.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Fitting different curves to observed points"></a></p>
+</figure>
+</div>
+<figcaption>Fitting different curves to observed points</figcaption>
+</figure>
+</div>
+<p>If you think of each band centre as an observation or measurement, then the plot above shows (somewhat forced) that multiple curves can fit the observed data, and that each would have a different minimum position between the measured data.</p>
+<p>CoreSpecViewer can map this between band minimum in one of four ways:</p>
+<ul>
+<li><strong>QUAD</strong>: fits a parabola to the points around the minimum. Gives sub-band precision and is robust.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></li>
+<li><strong>GAUS:</strong> fits a Gaussian curve. Suits symmetrical features.</li>
+<li><strong>POLY: (default)</strong> fits a higher-order polynomial. More flexible, more prone to artefacts.</li>
+<li><strong>QND:</strong> (quick’n’dirty) takes the lowest band with no fitting. Fast but only as precise as the band spacing (~6 nm in SWIR).</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../CoreSpecViewer-practical-training/images/min-estimators.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Minumum position calculated by each method"><img src="../CoreSpecViewer-practical-training/images/min-estimators.webp" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Minumum position calculated by each method"></a></p>
+</figure>
+</div>
+<figcaption>Minumum position calculated by each method</figcaption>
+</figure>
+</div>
+<p><strong>NB:</strong> there is a <a href="https://github.com/hifexplo/hylite/issues/24">bug</a> in the <em>hylite</em> quad calculation that CoreSpecViewer wraps, as of 16/12/2026.</p>
+</section>
+<section id="corespecviewer-outputs" class="level3">
+<h3 class="anchored" data-anchor-id="corespecviewer-outputs">CoreSpecViewer Outputs</h3>
+<p>Each run produces a position map (nm) and a depth map. Read them together: a position is only meaningful where the depth is high enough to trust. Each feature product also has its own mask. Position and depth values for each pixel are gated, with failure to pass any gate resulting in that pixel being masked.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Conditional gate</th>
+<th>Masked when</th>
+<th>Set by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Existing mask</td>
+<td>Not core</td>
+<td>User created mask</td>
+</tr>
+<tr class="even">
+<td>Peak detection</td>
+<td>No peak in the full-spectrum 1 - savgol_cr is deeper than the threshold and within the feature window ±11 nm</td>
+<td>user set threshold (default 0.1)</td>
+</tr>
+<tr class="odd">
+<td>Upper position</td>
+<td>Fitted position &gt; expected range</td>
+<td>pre-defined or custom bounds</td>
+</tr>
+<tr class="even">
+<td>Lower position</td>
+<td>Fitted position &lt; expected range</td>
+<td>pre-defined or custom bounds</td>
+</tr>
+<tr class="odd">
+<td>Fitted depth</td>
+<td>Fitted depth &lt; threshold (skipped if the threshold is 0)</td>
+<td>Same threshold as gate 2</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="things-to-keep-in-mind" class="level3">
+<h3 class="anchored" data-anchor-id="things-to-keep-in-mind">Things to keep in mind</h3>
+<ul>
+<li><strong>Mixtures shift positions.</strong> White mica plus kaolinite, or chlorite plus carbonate, gives overlapping features and a blended position that matches neither mineral.</li>
+<li><strong>Small shifts need good data.</strong> A 5 nm change is geologically significant but close to the band spacing; check that trends hold over many pixels, not single values.</li>
+<li><strong>Depth is not abundance.</strong> It is a rough proxy, affected by grain size and dilution.</li>
+</ul>
+</section>
+</section>
+<section id="spectral-libraries-and-collections" class="level2">
+<h2 class="anchored" data-anchor-id="spectral-libraries-and-collections">Spectral libraries and collections</h2>
+<p>A spectral library is a set of reference spectra from known materials. Library matching can only choose from the references you give it, so selecting them is an interpretation decision, not a technical one.</p>
+<section id="what-a-reference-spectrum-is" class="level3">
+<h3 class="anchored" data-anchor-id="what-a-reference-spectrum-is">What a reference spectrum is</h3>
+<p>Most published references were measured in a laboratory, under controlled light, on samples chosen for their purity and often ground to a powder. Core is none of these things. Differences to expect:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reference</th>
+<th>Your core</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mostly one mineral</td>
+<td>Usually a mixture</td>
+</tr>
+<tr class="even">
+<td>Often powder, with a controlled grain size</td>
+<td>Solid rock, with natural grain size and texture</td>
+</tr>
+<tr class="odd">
+<td>Dry and clean</td>
+<td>May be damp, dusty or weathered</td>
+</tr>
+<tr class="even">
+<td>One example of the mineral</td>
+<td>Natural variation in chemistry and crystallinity</td>
+</tr>
+</tbody>
+</table>
+<p>A good match means “this is the most similar spectrum on the list”. It does not mean the mineral is present, and a poor match does not mean it is absent.</p>
+</section>
+<section id="libraries-collections-and-exemplars" class="level3">
+<h3 class="anchored" data-anchor-id="libraries-collections-and-exemplars">Libraries, collections and exemplars</h3>
+<p>CoreSpecViewer uses three levels:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>What it is</th>
+<th>Where it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Library</strong></td>
+<td>A database of spectra and sample details</td>
+<td>A <code>.db</code> file on disk</td>
+</tr>
+<tr class="even">
+<td><strong>Collection</strong></td>
+<td>A named list of spectra chosen from the open library</td>
+<td>In memory only</td>
+</tr>
+<tr class="odd">
+<td><strong>Exemplars</strong></td>
+<td>The spectra in a collection, prepared for matching</td>
+<td>Made when needed</td>
+</tr>
+</tbody>
+</table>
+<p>Mineral maps are always run against a collection, never the whole library. To make one, select spectra on the Libraries page and use “Add Selected → Collection”.</p>
+<p>When a map is run, each exemplar is resampled to your camera’s bands and continuum-removed in the same way as your data. Each exemplar becomes its own class, so three calcite spectra give three separate calcite classes.</p>
+</section>
+<section id="collections-are-temporary" class="level3">
+<h3 class="anchored" data-anchor-id="collections-are-temporary">Collections are temporary</h3>
+<p>A collection is lost when you close CoreSpecViewer or open another library. To keep one, use “Save Collection as DB…”, which writes its spectra to a new library file. When you open that file later, the spectra are all there but the collection is not. Select them and add them to a collection again.</p>
+<p>Save the collection for any work you intend to keep. Every box in a hole needs the same one if you want downhole mineral logs.</p>
+</section>
+<section id="libraries-are-permanent" class="level3">
+<h3 class="anchored" data-anchor-id="libraries-are-permanent">Libraries are permanent</h3>
+<p>The opposite is true of the library itself. Adding or deleting a spectrum changes the file on disk straight away, and Undo will not reverse it. <strong>Work on a copy.</strong></p>
+</section>
+<section id="adding-spectra-from-your-own-core" class="level3">
+<h3 class="anchored" data-anchor-id="adding-spectra-from-your-own-core">Adding spectra from your own core</h3>
+<p>“Add spectra” saves a single pixel and “Add region average” saves the mean of the unmasked pixels in a rectangle. Both are placed in a collection called <code>user-defined</code>. Region averages are usually better, because they are less noisy.</p>
+<p>Site spectra often match better than published ones: same camera, same rock, same surface. They are only as good as the identification behind them, so confirm important ones with XRD, thin section or another independent method.</p>
+</section>
+<section id="choosing-a-good-collection" class="level3">
+<h3 class="anchored" data-anchor-id="choosing-a-good-collection">Choosing a good collection</h3>
+<ul>
+<li><strong>Keep it short.</strong> Include minerals that are plausible for the deposit. Every unlikely mineral is another chance for a wrong answer.</li>
+<li><strong>Include what you expect to be common.</strong> If a mineral is missing from the list, its pixels will be given to the next most similar one or left unclassified.</li>
+<li><strong>Check the wavelength range.</strong> “Filter to current band range” lists only the spectra that cover your data. A reference that stops short is extended as a flat line, which can give misleading matches.</li>
+<li><strong>Look at the spectra first.</strong> Plot them together. If you cannot tell two apart by eye at your camera’s resolution, the matching will struggle too.</li>
+</ul>
+</section>
+</section>
+<section id="library-matching-and-winner-takes-all" class="level2">
+<h2 class="anchored" data-anchor-id="library-matching-and-winner-takes-all">Library matching and winner-takes-all</h2>
+<p>Library matching compares every pixel’s spectrum with a set of reference spectra and labels the pixel with the closest one. The result is a mineral map, but it records which reference fits best, <em>not which minerals are present or in what amounts.</em></p>
+<section id="the-reference-library" class="level3">
+<h3 class="anchored" data-anchor-id="the-reference-library">The reference library</h3>
+<p>CoreSpecViewer ships a subset of the ECOSTRESS spectral library (Meerdink et al., 2019)<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>. These are laboratory measurements of mostly pure, often powdered samples, recorded on different instruments at different spectral resolution. The app resamples each reference to the camera’s wavelengths and continuum-removes it before matching. You can also build your own library from pixels in your core, which usually matches site minerals far better.</p>
+</section>
+<section id="corespecviewers-three-similarity-measures" class="level3">
+<h3 class="anchored" data-anchor-id="corespecviewers-three-similarity-measures">CoreSpecViewer’s three similarity measures</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>What it compares</th>
+<th>Score</th>
+<th>Default cut-off</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pearson correlation</td>
+<td>Shape: do the curves rise and fall together?</td>
+<td>−1 to 1, higher is better</td>
+<td>Unclassified at or below 0.70</td>
+</tr>
+<tr class="even">
+<td>SAM (Spectral Angle Mapper)</td>
+<td>Angle between spectra treated as vectors; ignores overall brightness</td>
+<td>Degrees, lower is better</td>
+<td>Unclassified above 8°</td>
+</tr>
+<tr class="odd">
+<td>MSAM (Modified SAM)</td>
+<td>Angle after removing each spectrum’s mean (Oshigami et al., 2013)<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></td>
+<td>0 to 1, higher is better</td>
+<td>Unclassified at or below 0.70</td>
+</tr>
+</tbody>
+</table>
+<p>All three are measures of shape, so they cope with brightness differences but not with mixtures.</p>
+</section>
+<section id="winner-takes-all" class="level3">
+<h3 class="anchored" data-anchor-id="winner-takes-all">Winner-takes-all</h3>
+<p>Every pixel is assigned the single best-scoring reference, provided it passes the cut-off. Pixels that fail are stored as −999 (“unclassified”). A pixel that is half chlorite and half calcite still receives one label. The app also saves a confidence map holding the winning score, which should be viewed alongside the mineral map.</p>
+<section id="similarity-ambiguity-and-certainty" class="level4">
+<h4 class="anchored" data-anchor-id="similarity-ambiguity-and-certainty">Similarity, ambiguity and certainty</h4>
+<p>A high similarity score means that a measured spectrum closely resembles a reference spectrum. It does not establish that the mineral identification is correct.</p>
+<p>Two reference minerals may both provide very good matches to the same pixel, particularly where their absorption features overlap. The confidence map records the winning score, not how much better the winner was than the alternatives.</p>
+<p>Consider the following hypothetical classification results:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Reference mineral</th>
+<th style="text-align: right;">Pixel A</th>
+<th style="text-align: right;">Pixel B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>White mica</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.85</td>
+</tr>
+<tr class="even">
+<td>Kaolinite</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.52</td>
+</tr>
+<tr class="odd">
+<td>Chlorite</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">0.38</td>
+</tr>
+</tbody>
+</table>
+<p>Both pixels are classified as white mica. Pixel A has the higher confidence score, but its classification is considerably more ambiguous than that of Pixel B.</p>
+<p>Neither result, however, establishes that white mica is actually present.</p>
+<p>A classification also cannot identify a mineral that is absent from the collection. Changing the collection can therefore change the classification without any change to the measured spectra.</p>
+</section>
+</section>
+<section id="wavelength-range-options" class="level3">
+<h3 class="anchored" data-anchor-id="wavelength-range-options">Wavelength-range options</h3>
+<p>You can restrict matching to a chosen range (for example 2100–2400 nm) to focus on particular features. The “multi-range” option tests five preset windows and keeps the best; its own code describes it as built for one experiment and not robust.</p>
+</section>
+<section id="recommended-practice" class="level3">
+<h3 class="anchored" data-anchor-id="recommended-practice">Recommended practice</h3>
+<p>Use a short library of minerals that are plausible for the geology. Check the confidence map. Spot-check spectra in each class against its reference.</p>
+</section>
+<section id="further-reading" class="level3">
+<h3 class="anchored" data-anchor-id="further-reading">Further reading</h3>
+<p>Library matching and mineral mapping are discussed in more detail in this <a href="../../notes/Tetra-CORE-der.html">note</a>, as well as extensively in the literature.</p>
+</section>
+</section>
+<section id="k-means-clustering" class="level2">
+<h2 class="anchored" data-anchor-id="k-means-clustering">K-means clustering</h2>
+<p>K-means sorts pixels into a chosen number of groups whose spectra are similar, without using any reference library. The groups are statistical, not mineralogical: a cluster becomes a mineral or an alteration style only once a geologist has looked at its spectrum and named it. This is a multi-disciplinary technique, with a wealth of written examinations it is worth investigating.</p>
+<section id="how-it-works" class="level3">
+<h3 class="anchored" data-anchor-id="how-it-works">How it works</h3>
+<ol type="1">
+<li>You choose the number of clusters, k (default 5), and the number of iterations (default 50).</li>
+<li>The app places k starting centres, evenly spaced across the range of the data.</li>
+<li>Each pixel is assigned to the nearest centre, treating its spectrum as a point in a space with one axis per band.</li>
+<li>Each centre moves to the average spectrum of its pixels.</li>
+<li>Steps 3 and 4 repeat until the centres stop moving or the iteration limit is reached.</li>
+</ol>
+<p>In CoreSpecViewer, clustering runs on the <a href="#continuum-removal-and-absorption-depth">continuum-removed spectra</a> of unmasked pixels only. The outputs are a cluster map and the centre spectrum of each cluster, which can be viewed in the cluster window. Clustering can also be run on whole-hole profile spectra from the Hole page.</p>
+</section>
+<section id="strengths" class="level3">
+<h3 class="anchored" data-anchor-id="strengths">Strengths</h3>
+<ul>
+<li>Finds patterns you did not know to look for, including minerals missing from your library.</li>
+<li>Fast first look at a new hole or deposit.</li>
+<li>Centre spectra can be added to a <a href="#library-matching-and-winner-takes-all">custom library</a> once identified.</li>
+</ul>
+</section>
+<section id="what-to-watch-for" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-watch-for">What to watch for</h3>
+<ul>
+<li><strong>k is your choice.</strong> Too few clusters merge distinct minerals; too many split one mineral by brightness, noise or grain size. Try several values and see where clusters stop being geologically distinct.</li>
+<li><strong>Clusters are not minerals.</strong> One cluster may be a mixture; two clusters may be the same mineral at different abundances.</li>
+<li><strong>Results depend on the data set.</strong> The starting centres are fixed, so rerunning on identical data gives the same result. But clustering one box, a different box, or the whole hole gives different groups and cluster numbers. Cluster 3 in one box is unrelated to cluster 3 in another.</li>
+<li><strong>Equal weight to all bands.</strong> Noisy bands and broad water features count as much as diagnostic features.</li>
+</ul>
+</section>
+<section id="good-practice" class="level3">
+<h3 class="anchored" data-anchor-id="good-practice">Good practice</h3>
+<p>Run at box scale if you are trying to work out something in particular about that box, but the outputs are not comparable between boxes. Run at hole scale for consistent cluster numbers. Inspect every centre spectrum and name it before using it in logs.</p>
+</section>
+</section>
+<section id="band-maths-and-indices" class="level2">
+<h2 class="anchored" data-anchor-id="band-maths-and-indices">Band maths and indices</h2>
+<p>Band maths lets you build your own map from arithmetic on reflectance at chosen wavelengths, such as a ratio that highlights one mineral. It is the quickest way to test an idea, and many published SWIR indices can be reproduced this way.</p>
+<section id="why-simple-ratios-work" class="level3">
+<h3 class="anchored" data-anchor-id="why-simple-ratios-work">Why simple ratios work</h3>
+<p>An absorption lowers reflectance at its own wavelength but not at the shoulders on either side. Dividing the shoulder value by the absorption value gives a number that rises where the mineral is present and is largely independent of overall brightness.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/bandmaths_12a_anatomy.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Example of a band index"><img src="concepts-ims/bandmaths_12a_anatomy.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Example of a band index"></a></p>
+</figure>
+</div>
+<figcaption>Example of a band index</figcaption>
+</figure>
+</div>
+</section>
+<section id="corespecviewer-syntax" class="level3">
+<h3 class="anchored" data-anchor-id="corespecviewer-syntax">CoreSpecViewer syntax</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>How to write it</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reflectance at a wavelength</td>
+<td><code>R2200</code> or <code>R(2200)</code></td>
+<td>Value at the band nearest 2200 nm</td>
+</tr>
+<tr class="even">
+<td>Arithmetic</td>
+<td><code>+ - * / **</code> and brackets</td>
+<td>Standard maths</td>
+</tr>
+<tr class="odd">
+<td>Interpolation</td>
+<td><code>interp(R2120, R2245)</code></td>
+<td>Straight line between two bands, midpoint by default; a third argument (0–1) sets the position</td>
+</tr>
+<tr class="even">
+<td>Constants</td>
+<td><code>1</code>, <code>0.5</code></td>
+<td>Plain numbers</td>
+</tr>
+</tbody>
+</table>
+<p>Only these elements are accepted; anything else is rejected for safety. You can choose to run an expression on smoothed reflectance or on continuum-removed reflectance. The result is saved as a new map, masked like every other product, and can be run on whole-hole profiles too.</p>
+</section>
+<section id="examples" class="level3">
+<h3 class="anchored" data-anchor-id="examples">Examples</h3>
+<ul>
+<li><strong>Simple ratio for Al-OH:</strong> <code>R2120 / R2200</code>. Higher where an Al-OH feature (white mica, kaolinite, smectite) is present.</li>
+<li><strong>Relative band depth for the 2200 nm feature:</strong> <code>1 - R2200 / interp(R2120, R2245)</code>. The interpolated shoulder acts as a local continuum, so the result approximates a true band depth.</li>
+<li><strong>Carbonate versus Mg-OH check:</strong> <code>1 - R2340 / interp(R2290, R2380)</code> mapped alongside the 2320W position from feature mapping.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="concepts-ims/bandmaths_12c_cheatsheet.png" class="lightbox" data-gallery="quarto-lightbox-gallery-16" title="Cheatsheet for the band maths module"><img src="concepts-ims/bandmaths_12c_cheatsheet.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Cheatsheet for the band maths module"></a></p>
+</figure>
+</div>
+<figcaption>Cheatsheet for the band maths module</figcaption>
+</figure>
+</div>
+</section>
+<section id="what-to-watch-for-1" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-watch-for-1">What to watch for</h3>
+<ul>
+<li><strong>Overlapping features:</strong> several minerals absorb near 2200 nm or 2340 nm, so an index highlights a spectral feature, not a single mineral.</li>
+<li><strong>Nearest-band behaviour:</strong> <code>R2205</code> uses whichever band is closest, so results depend slightly on the sensor’s band positions.</li>
+<li><strong>Out-of-range selections:</strong> bands selected out of range of the data (e.g.&nbsp;R22000) will snap to the first or last sensor band - this can be very misleading.</li>
+<li><strong>Division by small values:</strong> dark or shadowed pixels can produce extreme ratios. Check the mask.</li>
+</ul>
+</section>
+</section>
+<section id="missing-masked-and-unclassified-data" class="level2">
+<h2 class="anchored" data-anchor-id="missing-masked-and-unclassified-data">Missing, masked and unclassified data</h2>
+<p>Not every blank area in a map or downhole log means the same thing.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Masked</td>
+<td>The pixel has been excluded from analysis</td>
+</tr>
+<tr class="even">
+<td>Unclassified</td>
+<td>A valid spectrum was analysed, but no reference passed the classification threshold</td>
+</tr>
+<tr class="odd">
+<td>Feature not detected</td>
+<td>A valid spectrum did not satisfy the conditions for mapping a particular absorption feature</td>
+</tr>
+<tr class="even">
+<td>Missing data</td>
+<td>No valid observation is available for that position or depth</td>
+</tr>
+<tr class="odd">
+<td>Zero</td>
+<td>A valid numerical result with a value of zero</td>
+</tr>
+</tbody>
+</table>
+<p>These distinctions matter when calculating statistics. CoreSpecViewer is (mostly) aware of the nature of a particular dataset being working on, and what the no-data may represeent. It will therefore treat is appropriately.</p>
+<p>Replacing missing data with zero or -999 or NaN can introduce artificial trends, while excluding unclassified pixels can exaggerate mineral fractions.</p>
+<p>Always establish what missing values mean before processing exported data in other software.</p>
+</section>
+</section>
+<section id="downhole" class="level1">
+<h1>Downhole</h1>
+<section id="the-corespecviewer-downhole-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="the-corespecviewer-downhole-dataset">The CoreSpecViewer downhole dataset</h2>
+<p>The downhole dataset joins every box in a hole into one continuous record, with one row of data for each row of pixels along the unwrapped core. Every downhole log in CoreSpecViewer is drawn from it.</p>
+<section id="how-it-is-built" class="level3">
+<h3 class="anchored" data-anchor-id="how-it-is-built">How it is built</h3>
+<p>“Generate base datasets” on the Hole page unwraps each box (see <a href="#unwrapping-and-depth-registration">Unwrapping and depth registration</a>), averages the core pixels across each row, and stacks the boxes in box-number order. This creates three base datasets:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>depths</code></td>
+<td>The registered depth of every row, always in metres</td>
+</tr>
+<tr class="even">
+<td><code>AvSpectra</code></td>
+<td>The mean smoothed reflectance spectrum of every row (shown as “Downhole Spectral Profile”)</td>
+</tr>
+<tr class="odd">
+<td><code>bands</code></td>
+<td>The wavelength of each band</td>
+</tr>
+</tbody>
+</table>
+<p>Before you generate it:</p>
+<ul>
+<li>Every box needs “Calc stats” to have been run. One missing box stops the process.</li>
+<li>All boxes must be in the same folder, with the same hole ID and identical band wavelengths. Boxes that do not match are left out when the hole is opened.</li>
+<li>Box numbers must be correct, because boxes are stacked by number and not by depth. If two scans share a box number, the one with the later scan date is used.</li>
+</ul>
+</section>
+<section id="two-routes-to-a-downhole-log" class="level3">
+<h3 class="anchored" data-anchor-id="two-routes-to-a-downhole-log">Two routes to a downhole log</h3>
+<p>The order of mapping and averaging matters, and CoreSpecViewer offers both:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Box-derived</th>
+<th>Profile-derived</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Order</td>
+<td>Map every pixel, then summarise each row</td>
+<td>Average each row to one spectrum, then map that spectrum</td>
+</tr>
+<tr class="even">
+<td>Products</td>
+<td>Mineral fractions, dominant mineral, feature position and depth</td>
+<td>Feature position and depth, mineral map, k-means, band maths</td>
+</tr>
+<tr class="odd">
+<td>Named with</td>
+<td>The name of the box product</td>
+<td>A <code>PROF-</code> prefix (except band maths, which keeps the name you give it)</td>
+</tr>
+<tr class="even">
+<td>Good for</td>
+<td>Veins, patchy alteration and minor minerals</td>
+<td>A quick, low-noise view of broad zoning</td>
+</tr>
+<tr class="odd">
+<td>Weakness</td>
+<td>Every box must first have the same product</td>
+<td>One answer per row, from a mixed spectrum</td>
+</tr>
+</tbody>
+</table>
+<p>The two routes can disagree without either being wrong. A vein crossing 10% of a row appears as a fraction of about 0.1 in a box-derived log, but may leave no trace in a profile-derived one.</p>
+<p>For a box-derived log, run the map on every box using “Iterative Operations”, then use “Generate Downhole MinMap datasets” or “Generate Downhole feature datasets”. Mineral maps must have identical legends in every box, so use the same library collection throughout. For features, a row is left blank if valid pixels cover less than 5% of the strip width.</p>
+<p>Box-level k-means and band-maths maps have no box-derived route. Use the profile versions on the Hole page instead.</p>
+</section>
+<section id="things-to-keep-in-mind-1" class="level3">
+<h3 class="anchored" data-anchor-id="things-to-keep-in-mind-1">Things to keep in mind</h3>
+<ul>
+<li><strong>It is a snapshot.</strong> If you change a mask, depth, anchor or box convention, the downhole data does not update. Regenerate the base datasets and all the products together, or rows and depths may no longer match.</li>
+<li><strong>It must be saved separately.</strong> Downhole data stays in memory until you press “Save All”. Ctrl+S only saves the current box.</li>
+<li><strong>It has no history record.</strong> Downhole operations are not written to the <code>.history</code> files, so note the library, settings and date yourself.</li>
+<li><strong>Missing boxes are gaps.</strong> Boxes with overlapping depths are not corrected, and their rows are averaged together on resampling.</li>
+</ul>
+<p>To check a single box first, save it and use “View box downhole” on the Visualise page. This builds a temporary one-box log at 5 mm intervals without changing the hole.</p>
+</section>
+</section>
+<section id="downhole-resampling" class="level2">
+<h2 class="anchored" data-anchor-id="downhole-resampling">Downhole resampling</h2>
+<p>Downhole resampling averages the row-by-row results of the unwrapped core into regular depth intervals, in the same way assays are composited. The interval you choose decides what features the final log can show and how noisy it is.</p>
+<section id="why-resample" class="level3">
+<h3 class="anchored" data-anchor-id="why-resample">Why resample</h3>
+<p>A 1 mm pixel gives roughly 1000 rows per metre of core, far more detail than other logs. Rows are also unevenly spaced in depth, because of depth anchors and because each box holds a different length of core for its depth range (see <a href="#unwrapping-and-depth-registration">Unwrapping and depth registration</a>). Resampling puts every hole on a common, regular grid that can be plotted against lithology, assays or geophysics.</p>
+</section>
+<section id="how-corespecviewer-resamples" class="level3">
+<h3 class="anchored" data-anchor-id="how-corespecviewer-resamples">How CoreSpecViewer resamples</h3>
+<p>You set a window in metres (“Set resampling window”). The app builds a grid of bins at that spacing from the top to the bottom of the data, assigns each row to a bin by its depth, and aggregates by data type:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data type</th>
+<th>Example</th>
+<th>How a bin is calculated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Continuous</td>
+<td>2200W position, depth, band-math index</td>
+<td>Mean of rows in the bin</td>
+</tr>
+<tr class="even">
+<td>Fractions</td>
+<td>Proportion of each mineral label</td>
+<td>Mean fraction per mineral; dominant mineral recalculated from the averaged fractions</td>
+</tr>
+<tr class="odd">
+<td>Categorical index</td>
+<td>Cluster number, dominant class</td>
+<td>Most common value in the bin</td>
+</tr>
+</tbody>
+</table>
+<p>Empty bins, such as those in a missing box or a core-loss gap with an anchor at each edge, are left blank rather than set to zero, so they do not drag averages down. A gap without anchors leaves no empty bins, because the remaining core is stretched to cover it.</p>
+</section>
+<section id="choosing-the-interval" class="level3">
+<h3 class="anchored" data-anchor-id="choosing-the-interval">Choosing the interval</h3>
+<p>Match it to the question:</p>
+<ul>
+<li><strong>0.05–0.1 m:</strong> veins, thin beds and sharp contacts. Noisier, larger files.</li>
+<li><strong>0.5–1 m:</strong> alteration zoning and comparison with typical assay intervals.</li>
+<li><strong>2–5 m:</strong> hole-scale trends and cross-sections between holes.</li>
+</ul>
+<p>A thin but important feature, such as a 3 cm vein, disappears into a 1 m average. Keep a fine-interval version for logging and a coarser one for integration.</p>
+</section>
+<section id="averaging-positions" class="level3">
+<h3 class="anchored" data-anchor-id="averaging-positions">Averaging positions</h3>
+<p>A mean of absorption positions mixes pixels of different chemistry, and includes pixels with shallow, unreliable features. Before resampling, check that the feature mask has excluded weak pixels.</p>
+</section>
+<section id="exports" class="level3">
+<h3 class="anchored" data-anchor-id="exports">Exports</h3>
+<p>Resampled profiles can be plotted in the Hole page as line plots, categorical bars or stacked area charts, written to CSV, and included in the PDF booklet. LAS export is planned but not yet available (most software that can open LAS of this format can open CSV).</p>
+</section>
+</section>
+<section id="what-mineral-fractions-mean" class="level2">
+<h2 class="anchored" data-anchor-id="what-mineral-fractions-mean">What mineral fractions mean</h2>
+<p>CoreSpecViewer’s downhole mineral fractions count labelled pixels, not mineral volume or weight. Reading a fraction log as modal mineralogy is the most common over-interpretation of hyperspectral core data.</p>
+<section id="how-fractions-are-calculated" class="level3">
+<h3 class="anchored" data-anchor-id="how-fractions-are-calculated">How fractions are calculated</h3>
+<p>Fractions are made from a box-level mineral map (see <a href="#library-matching-and-winner-takes-all">Library matching and winner-takes-all</a>). For each row of the unwrapped core, CoreSpecViewer counts core pixels by their winning label:</p>
+<p><span class="math display">\[
+\text{fraction}_{\text{mineral}} = \frac{\text{pixels labelled as that mineral}}{\text{all unmasked core pixels in the row}}
+\]</span></p>
+<p>Unclassified pixels (−999) count in the denominator and get their own “unclassified” column, so the fractions in a row add up to 1. Rows are then averaged into depth bins (see <a href="#downhole-resampling">Downhole resampling</a>).</p>
+</section>
+<section id="the-dominant-mineral" class="level3">
+<h3 class="anchored" data-anchor-id="the-dominant-mineral">The dominant mineral</h3>
+<p>The <strong>dominant mineral</strong> for a row or depth interval is the mineral with the highest fraction, or none if nothing is classified. Unclassified pixels are not considered, so an interval that is 95% unclassified and 5% chlorite is reported as chlorite. Always read the dominant mineral beside the unclassified fraction.</p>
+</section>
+<section id="what-a-fraction-can-and-cannot-tell-you" class="level3">
+<h3 class="anchored" data-anchor-id="what-a-fraction-can-and-cannot-tell-you">What a fraction can and cannot tell you</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>A fraction can show</th>
+<th>A fraction cannot show</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Where a mineral’s spectral signature is widespread or patchy</td>
+<td>Volume or weight percent of the mineral</td>
+</tr>
+<tr class="even">
+<td>Relative changes downhole, such as an alteration halo widening</td>
+<td>Minerals that are SWIR-inactive</td>
+</tr>
+<tr class="odd">
+<td>Contacts and zones for logging and sampling</td>
+<td>Minerals hidden in mixtures by a stronger absorber</td>
+</tr>
+</tbody>
+</table>
+<p>Each pixel gets one label however many minerals it contains (see <a href="#mixed-pixels">Mixed pixels</a>). A rock that is 80% quartz and 20% sericite can therefore give a white mica fraction of 1.0.</p>
+<p>Fractions also depend on the library collection and the match cut-off. Only compare logs made with the same method, collection and settings.</p>
+</section>
+<section id="good-practice-1" class="level3">
+<h3 class="anchored" data-anchor-id="good-practice-1">Good practice</h3>
+<p>Calibrate against XRD, thin sections or assays on a subset of intervals before quoting abundances. Report fractions as “proportion of pixels classified as”.</p>
+</section>
+</section>
+</section>
+<section id="corespecviewer-nuts-and-bolts" class="level1">
+<h1>CoreSpecViewer nuts and bolts</h1>
+<section id="data-model" class="level2">
+<h2 class="anchored" data-anchor-id="data-model">Data model</h2>
+<p>CoreSpecViewer works with three things: a raw scan, a processed box and a hole. Each processed box is a set of separate datasets that share a name, and each new map simply adds another dataset to the set.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>What it is</th>
+<th>On disk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raw scan</td>
+<td>Scan, white and dark references, and metadata</td>
+<td>The original scan folder, which is only read</td>
+</tr>
+<tr class="even">
+<td>Processed box</td>
+<td>Reflectance, mask, metadata and every map made from them</td>
+<td>Files named <code>&lt;box name&gt;_&lt;dataset&gt;</code></td>
+</tr>
+<tr class="odd">
+<td>Hole</td>
+<td>All the boxes with the same hole ID, plus the downhole data</td>
+<td>The folder of boxes, with downhole files named <code>&lt;hole ID&gt;_&lt;dataset&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<section id="what-is-in-a-box" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-in-a-box">What is in a box?</h3>
+<p>Processing a raw scan creates the base datasets that everything else is calculated from:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cropped</code></td>
+<td>Reflectance in percent, after band trimming and any crop</td>
+</tr>
+<tr class="even">
+<td><code>savgol</code></td>
+<td>Smoothed reflectance</td>
+</tr>
+<tr class="odd">
+<td><code>savgol_cr</code></td>
+<td>Smoothed, continuum-removed reflectance</td>
+</tr>
+<tr class="even">
+<td><code>mask</code></td>
+<td>1 for masked pixels, 0 for core</td>
+</tr>
+<tr class="odd">
+<td><code>bands</code></td>
+<td>Wavelength of each band</td>
+</tr>
+<tr class="even">
+<td><code>metadata</code></td>
+<td>Hole ID, box number, depths, anchors and current processing parameters</td>
+</tr>
+<tr class="odd">
+<td><code>display</code></td>
+<td>The false-colour image shown on screen</td>
+</tr>
+</tbody>
+</table>
+<p>“Calc stats” adds <code>stats</code> and <code>segments</code>, which describe the connected blocks of core used for unwrapping.</p>
+</section>
+<section id="reading-product-names" class="level3">
+<h3 class="anchored" data-anchor-id="reading-product-names">Reading product names</h3>
+<p>The end of a name tells you what kind of data it is:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name contains</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>...POS</code>, <code>...DEP</code></td>
+<td>Feature position (nm) and feature depth</td>
+</tr>
+<tr class="even">
+<td><code>...INDEX</code>, <code>...LEGEND</code></td>
+<td>A class number for each pixel, and the names of those classes</td>
+</tr>
+<tr class="odd">
+<td><code>...CONF</code></td>
+<td>The winning match score</td>
+</tr>
+<tr class="even">
+<td><code>...CLUSTERS</code></td>
+<td>Centre spectra from k-means</td>
+</tr>
+<tr class="odd">
+<td><code>...FRACTIONS</code>, <code>...DOM-MIN</code></td>
+<td>Downhole mineral fractions and dominant mineral</td>
+</tr>
+<tr class="even">
+<td><code>Dhole...</code></td>
+<td>Unwrap preview for one box</td>
+</tr>
+<tr class="odd">
+<td><code>PROF-...</code></td>
+<td>Calculated from the downhole profile, not from the boxes</td>
+</tr>
+</tbody>
+</table>
+<p>The app uses these endings to decide how to resample and plot data. Do not end a band-maths name with a capitalised <code>INDEX</code>, or it will be treated as classes instead of measurements.</p>
+</section>
+<section id="what-depends-on-what" class="level3">
+<h3 class="anchored" data-anchor-id="what-depends-on-what">What depends on what</h3>
+<p>Datasets are calculated once and stored. Changing something early in the chain does not recalculate what came after it:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>If you change</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The mask</td>
+<td><code>stats</code> and <code>segments</code> are removed, so run “Calc stats” again. Existing feature, cluster and band-maths maps keep the mask they were made with. Mineral maps use the new mask</td>
+</tr>
+<tr class="even">
+<td>The crop</td>
+<td>Every map is cropped to match, <code>stats</code> and <code>segments</code> are removed, and depth anchors are cleared</td>
+</tr>
+<tr class="odd">
+<td>The box convention in Settings</td>
+<td>Nothing, until “Calc stats” is run again. The convention is stored with the box at that point</td>
+</tr>
+<tr class="even">
+<td>Smoothing or band trimming in Settings</td>
+<td>Nothing for boxes already processed. Process them again from raw</td>
+</tr>
+<tr class="odd">
+<td>Any box in a hole</td>
+<td>The downhole data does not update. See <a href="#the-corespecviewer-downhole-dataset">The CoreSpecViewer downhole dataset</a></td>
+</tr>
+</tbody>
+</table>
+<p>The safest order is crop, mask, “Calc stats”, unwrap preview, then maps.</p>
+</section>
+</section>
+<section id="temporary-versus-saved-products" class="level2">
+<h2 class="anchored" data-anchor-id="temporary-versus-saved-products">Temporary versus saved products</h2>
+<p>Every new map, mask edit or index in CoreSpecViewer is held as a temporary product in memory until you save, and “Undo” discards all unsaved work at once, not just the last step. Knowing this avoids both lost work and accidental clutter on disk.</p>
+<section id="how-it-works-1" class="level3">
+<h3 class="anchored" data-anchor-id="how-it-works-1">How it works</h3>
+<ul>
+<li>Running a tool (a feature map, a correlation map, a cluster, a band-maths index) adds a <strong>temporary dataset</strong> to the current box. You can view and compare it freely.</li>
+<li><strong>Save (Ctrl+S)</strong> writes all temporary datasets to the box folder as files and makes them permanent.</li>
+<li><strong>Save As</strong> writes the box and its products to a new location, useful for trying a different approach without touching the original.</li>
+<li><strong>Undo (Ctrl+Z)</strong> removes <strong>all</strong> unsaved temporary datasets for the current box. There is no step-by-step undo yet; it is on the development list.</li>
+</ul>
+</section>
+<section id="provenance-and-lineage" class="level3">
+<h3 class="anchored" data-anchor-id="provenance-and-lineage">Provenance and lineage</h3>
+<p>Each operation records what it was run on and with which settings, for example “feature 2200W, QUAD fit, on savgol and mask” or “band maths on continuum-removed reflectance”. When you save, these records are appended to a <code>.history</code> file in the box folder. This is the audit trail that lets someone else see how a map was made, and it is worth keeping with any data you share or report.</p>
+</section>
+<section id="box-level-versus-hole-level-work" class="level3">
+<h3 class="anchored" data-anchor-id="box-level-versus-hole-level-work">Box-level versus hole-level work</h3>
+<p>Hole-wide operations (generating downhole datasets, extracting features from profiles) make their own products, which stay in memory until you press “Save All”. Save box products before using them in hole operations, so that the downhole data matches what is on disk.</p>
+</section>
+<section id="settings-are-separate" class="level3">
+<h3 class="anchored" data-anchor-id="settings-are-separate">Settings are separate</h3>
+<p>Application settings (smoothing window, band trimming, feature threshold, box convention) are saved to a configuration file in your user folder (<code>~/.corespecviewer/config.json</code>), not with the data. Change them on one computer and results on another can differ. Record the settings used for each project.</p>
+</section>
+<section id="good-practice-2" class="level3">
+<h3 class="anchored" data-anchor-id="good-practice-2">Good practice</h3>
+<ul>
+<li>Explore with temporary products, then save only those you will use.</li>
+<li>Save before moving to the next box with Previous or Next, or before switching to the Hole page.</li>
+<li>Use Save As for experiments.</li>
+<li>Archive the <code>.history</code> file and a copy of the settings with final results.</li>
+</ul>
+</section>
+</section>
+<section id="archiving-and-reproducibility" class="level2">
+<h2 class="anchored" data-anchor-id="archiving-and-reproducibility">Archiving and reproducibility</h2>
+<p>An archive is the smallest set of files from which a box or hole can be reproduced. It leaves out anything that can be recalculated, such as the smoothed and continuum-removed data. The calculation is deterministic, so the same archive opened with the same settings and software version always rebuilds the same data.</p>
+<section id="what-is-kept" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-kept">What is kept?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kept</th>
+<th>Optional</th>
+<th>Not kept</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reflectance (<code>cropped</code>)</td>
+<td>Saved maps and other products</td>
+<td>Smoothed and continuum-removed data</td>
+</tr>
+<tr class="even">
+<td>Mask</td>
+<td>Unwrap <code>stats</code> and <code>segments</code></td>
+<td>The <code>.history</code> file</td>
+</tr>
+<tr class="odd">
+<td>Metadata, including depths, anchors and current processing parameters</td>
+<td>Annotations</td>
+<td>The spectral library and collection used</td>
+</tr>
+<tr class="even">
+<td>Band wavelengths</td>
+<td></td>
+<td>Your Settings file</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>The raw scan and its references</td>
+</tr>
+</tbody>
+</table>
+<p>“Archive Box” writes one <code>.npz</code> file. “Archive Hole” writes a file for the downhole data and a <code>boxes</code> folder with one file per box. In both cases you are asked whether to include box products.</p>
+</section>
+<section id="what-happens-when-you-open-one" class="level3">
+<h3 class="anchored" data-anchor-id="what-happens-when-you-open-one">What happens when you open one?</h3>
+<p>The smoothing settings come from the Settings dialog on the computer opening the archive, not from the archive itself. The original values are recorded in the box metadata, so check that the two match before opening an archive made on another computer or for another project.</p>
+<p>If you left out the products, you will need to run “Calc stats” again before unwrapping.</p>
+<p>Smoothing and continuum removal are run again from the archived reflectance. Any saved products are restored exactly as they were.</p>
+</section>
+<section id="an-archive-is-not-a-backup-of-the-raw-data" class="level3">
+<h3 class="anchored" data-anchor-id="an-archive-is-not-a-backup-of-the-raw-data">An archive is not a backup of the raw data</h3>
+<p>Trimmed bands and cropped areas cannot be recovered from an archive, and neither can a bad reflectance correction. Keep the raw scans.</p>
+</section>
+<section id="what-to-keep-with-a-finished-project" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-keep-with-a-finished-project">What to keep with a finished project</h3>
+<ul>
+<li>The raw scans, unchanged</li>
+<li>The archive, with products included</li>
+<li>The <code>.history</code> files</li>
+<li>A copy of the settings file (<code>~/.corespecviewer/config.json</code>)</li>
+<li>The library file, and each collection saved as its own library</li>
+<li>The CoreSpecViewer version used</li>
+</ul>
+<p>With these, someone else can see what you did and repeat it.</p>
+</section>
+<section id="good-practice-3" class="level3">
+<h3 class="anchored" data-anchor-id="good-practice-3">Good practice</h3>
+<ul>
+<li>Do not use archives as your save for day-to-day work, they are long term storage for finished projects.</li>
+<li>Save your work before archiving.</li>
+<li>Open an archive and check it before deleting the working files.</li>
+<li>Only open archives from people you trust. The file format can carry hidden code that runs when it is opened.</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="glossary" class="level1">
+<h1>Glossary</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Absorption feature / feature</strong></td>
+<td>A dip in a spectrum where light has been absorbed. See <a href="#absorption-features">Absorption features</a></td>
+</tr>
+<tr class="even">
+<td><strong>Band</strong></td>
+<td>One of the narrow wavelength ranges recorded by the sensor</td>
+</tr>
+<tr class="odd">
+<td><strong>Box convention</strong></td>
+<td>The order in which the rows of core in a tray are read. See <a href="#unwrapping-and-depth-registration">Unwrapping and depth registration</a></td>
+</tr>
+<tr class="even">
+<td><strong>Collection</strong></td>
+<td>A temporary list of library spectra used for matching. See <a href="#spectral-libraries-and-collections">Spectral libraries and collections</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Confidence map</strong></td>
+<td>The winning match score for each pixel. It is not a probability</td>
+</tr>
+<tr class="even">
+<td><strong>Continuum removal (CR)</strong></td>
+<td>Dividing a spectrum by its hull to isolate the absorption features. See <a href="#continuum-removal-and-absorption-depth">Continuum removal and absorption depth</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Cube</strong></td>
+<td>A hyperspectral image: two spatial dimensions and one of wavelength</td>
+</tr>
+<tr class="even">
+<td><strong>Depth (absorption)</strong></td>
+<td>How far a feature dips below the hull. Maps of it end in <code>DEP</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Depth (downhole)</strong></td>
+<td>Distance along the hole, in metres or feet</td>
+</tr>
+<tr class="even">
+<td><strong>Depth anchor</strong></td>
+<td>A point on the core given a known downhole depth</td>
+</tr>
+<tr class="odd">
+<td><strong>Dominant mineral</strong></td>
+<td>The mineral with the highest fraction in a row or interval, ignoring unclassified pixels. See <a href="#what-mineral-fractions-mean">What mineral fractions mean</a></td>
+</tr>
+<tr class="even">
+<td><strong>Exemplar</strong></td>
+<td>A library spectrum prepared for matching</td>
+</tr>
+<tr class="odd">
+<td><strong>False colour</strong></td>
+<td>An image made by showing three chosen wavelengths as red, green and blue. See <a href="#false-colour-images">False colour images</a></td>
+</tr>
+<tr class="even">
+<td><strong>Fraction</strong></td>
+<td>The proportion of core pixels given a particular label. Not a volume or weight percent</td>
+</tr>
+<tr class="odd">
+<td><strong>FWHM</strong></td>
+<td>Full width at half maximum, the usual measure of band width. See <a href="#spectral-resolution-and-band-spacing">Spectral resolution and band spacing</a></td>
+</tr>
+<tr class="even">
+<td><strong>Hull (continuum)</strong></td>
+<td>The line stretched over the high points of a spectrum</td>
+</tr>
+<tr class="odd">
+<td><strong>Lane</strong></td>
+<td>One row of core in a tray, as seen in the scanned image</td>
+</tr>
+<tr class="even">
+<td><strong>Mask</strong></td>
+<td>The map of which pixels are core and which are ignored. See <a href="#masking">Masking</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Memmap</strong></td>
+<td>Reading a large file from disk in pieces, without loading it all into memory</td>
+</tr>
+<tr class="even">
+<td><strong>MWL</strong></td>
+<td>Minimum wavelength, the position of a feature’s lowest point. See <a href="#minimum-wavelength-feature-mapping">Minimum-wavelength feature mapping</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Product</strong></td>
+<td>Any map or dataset made from a processed box or hole</td>
+</tr>
+<tr class="even">
+<td><strong>Profile</strong></td>
+<td>One value or spectrum for each row of core, down the length of the hole</td>
+</tr>
+<tr class="odd">
+<td><strong>Reflectance</strong></td>
+<td>The proportion of light returned at each wavelength, stored here as 0–100%. See <a href="#reflectance-correction">Reflectance correction</a></td>
+</tr>
+<tr class="even">
+<td><strong>Resampling (downhole)</strong></td>
+<td>Averaging rows into regular depth intervals. See <a href="#downhole-resampling">Downhole resampling</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Resampling (spectral)</strong></td>
+<td>Matching a library spectrum to the camera’s bands</td>
+</tr>
+<tr class="even">
+<td><strong>SAM, MSAM</strong></td>
+<td>Spectral Angle Mapper and Modified SAM, two ways of scoring how alike two spectra are. See <a href="#library-matching-and-winner-takes-all">Library matching</a></td>
+</tr>
+<tr class="odd">
+<td><strong>SNR</strong></td>
+<td>Signal-to-noise ratio. See <a href="#signal-and-noise">Signal and noise</a></td>
+</tr>
+<tr class="even">
+<td><strong>TSG</strong></td>
+<td>The Spectral Geologist, separate software for interpreting spectral data</td>
+</tr>
+<tr class="odd">
+<td><strong>Unclassified</strong></td>
+<td>A pixel where no reference passed the match cut-off, stored as −999</td>
+</tr>
+<tr class="even">
+<td><strong>Unwrapping</strong></td>
+<td>Joining the rows of core in a tray into one continuous strip</td>
+</tr>
+<tr class="odd">
+<td><strong>VNIR, SWIR, MWIR, LWIR</strong></td>
+<td>Parts of the spectrum, from shortest to longest wavelength. See <a href="#hyperspectral-images-and-what-the-sensors-can-see">Hyperspectral images</a></td>
+</tr>
+<tr class="even">
+<td><strong>Winner-takes-all</strong></td>
+<td>Giving each pixel only the label of its best match</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Sources</h2>
+
+<ol>
+<li id="fn1"><p>Image Source: <a href="https://link.springer.com/article/10.1186/s42483-020-00049-8">Modified from Bock, C. H., et al (2020). Sensor-based plant disease severity measurements. Phytopathology Research, 2, 9.</a>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Image Source: <a href="https://nireos.com/application/what-is-hyperspectral-imaging/#">Nireos.com</a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Thiele et al.&nbsp;(2021), <a href="https://doi.org/10.1016/j.oregeorev.2021.104252">Multi-scale, multi-sensor data integration for automated 3-D geological mapping</a>, <em>Ore Geology Reviews</em> 136: the hylite library used for feature fitting<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Laukamp et al.&nbsp;(2021), <a href="https://doi.org/10.3390/min11040347">Mineral physicochemistry underlying feature-based extraction of mineral abundance and composition</a>, <em>Minerals</em> 11(4), 347: source of the feature definitions<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Rodger, A., Laukamp, C., Haest, M. &amp; Cudahy, T. (2012). A Simple Quadratic Method of Absorption Feature Wavelength Estimation in Continuum Removed Spectra. Remote Sensing of Environment, 118, 273–283.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Meerdink et al.&nbsp;(2019), <a href="https://doi.org/10.1016/j.rse.2019.05.015">The ECOSTRESS spectral library version 1.0</a>, <em>Remote Sensing of Environment</em> 230: source of the bundled library<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>Oshigami et al.&nbsp;(2013), <a href="https://doi.org/10.1080/01431161.2013.789147">Mineralogical mapping of southern Namibia by application of continuum-removal MSAM method to the HyMap data</a>, <em>International Journal of Remote Sensing</em> 34(15), 5282–5295: source of the MSAM method<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/russjas\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Personal site by Russell Rogers.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Thoughts expressed are solely my own.</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
