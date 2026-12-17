@@ -276,7 +276,7 @@ With SWIR band spacing of about 6 nm, an 11-band window spans roughly 60 nm. Tha
 
 Continuum removal, sometimes referred to as Convex Hull Quotient, strips out a spectrum's overall brightness and slope so that individual absorption features can be measured and compared on a common baseline. Without it, a dark rock and a bright rock with the same mineral look very different, and a sloping background shifts apparent feature positions.
 
-![Continuum-removed pixel spectrum](../CoreSpecViewer-practical-training/images/CR-pixel.webp){fig-align="center" width=80%} 
+![Continuum-removed pixel spectrum](../CoreSpecViewer-practical-training/images/Cr-pixel.webp){fig-align="center" width=80%} 
 
 Picture stretching a rubber band over the top of the spectrum. The band touches the local high points and forms the convex hull, or spectral continuum. Each reflectance value is divided by the hull at that wavelength. The result is 1.0 wherever the spectrum touches the hull and below 1.0 inside absorption features. 
 
