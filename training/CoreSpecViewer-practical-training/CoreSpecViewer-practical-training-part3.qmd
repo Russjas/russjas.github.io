@@ -1,0 +1,212 @@
+---
+title: "Part 3: Working with drillholes"
+author: "Russell Rogers"
+institute: "Geological Survey Ireland"
+format: gsi-slides-revealjs
+footer: '[← Exit presentation](CoreSpecViewer-practical-training-course.html)'
+---
+
+
+## *In CoreSpecViewer:* Start with a drillhole
+
+**Open a pre-processed drillhole**
+
+Hole page:
+
+- Open the load dialogue and open the drillhole supplied with the training data.
+- Use **Add Extra Columns** to add the **Segments** column.
+- Check that every box has a Segments dataset.
+- Click **Generate Base Datasets**.
+
+The following slides assume that you are working with the supplied drillhole and have created the `Demo4` collection in Part 2.
+
+---
+
+## Downhole Dataset Creation {.smaller}
+
+![](images/hole-slide-03.png){.slide-figure width="75%"}
+
+**Generate Base Datasets** sequentially unwraps each box and concatenates the profile into a downhole, [depth resistered dataset](../CoreSpecViewer-concepts/CSV-concepts-index.qmd#the-corespecviewer-downhole-dataset)
+
+---
+
+## *In CoreSpecViewer:* Spectral Exploration
+
+Hole page:
+
+- Open the **Downhole Datasets** dropdown.
+- Check that the base datasets are available.
+- Run profile **K-means**.
+- Examine the cluster centres and their distribution downhole.
+
+As with the single-scan clustering in Part 2, the clusters represent spectral similarities, not necessarily different minerals or lithologies.
+
+---
+
+## *In CoreSpecViewer:* Feature Extractions
+
+Hole page:
+
+- Select `2200W` from the **Extract Features** dropdown and click **Extract Feature**.
+- Select the 2200 nm feature position from the **Downhole Datasets** dropdown and click **Show**.
+- Set the resampling window to 0.01 m (1 cm) and click **Show** again.
+- Generate the downhole feature datasets for the 2200 nm feature position and depth.
+- Select the box-derived 2200 nm feature position and click **Show**.
+
+Compare the profile-derived and box-derived feature positions.
+
+---
+
+## *In CoreSpecViewer:* Feature Extractions
+
+Hole page:
+
+- Double-click box 111 to open the individual scan.
+
+Visualise page:
+
+- Display the `2200W` dataset.
+- Right-click a few pixels to examine their continuum-removed spectra.
+- Change the feature detection limit to 0.01 and run the feature extraction again.
+
+Examine areas where the feature is not detected. Is there no absorption feature, or are we simply failing to extract it?
+
+---
+
+## Feature Extractions: Defined Ranges
+
+![](images/hole-slide-07.png){fig-align="center" width="67%"}
+
+Table 5 from Laukamp et al. (2021). **Values for these features are hard-coded into CoreSpecViewer.**
+
+::: {.source}
+Laukamp, C. et al. (2021). Mineral Physicochemistry Underlying Feature-Based Extraction of Mineral Abundance and Composition from Shortwave, Mid and Thermal Infrared Reflectance Spectra. *Minerals*, 11(4), 347.
+:::
+
+---
+
+## Feature Extractions: Defined Ranges {.smaller}
+
+![](images/hole-slide-08-table.png){fig-align="center"}
+
+The position of an absorption feature can fall outside the defined range. A feature may therefore be absent from the feature map even where an absorption is visible in the spectrum.
+
+::: {.source}
+Laukamp, C. et al. (2021). Mineral Physicochemistry Underlying Feature-Based Extraction of Mineral Abundance and Composition from Shortwave, Mid and Thermal Infrared Reflectance Spectra. *Minerals*, 11(4), 347.
+:::
+
+---
+
+## *In CoreSpecViewer:* Custom Feature Extractions
+
+Visualise page:
+
+- Click **Features → Custom Feature**.
+- Set both the wavelength range and crop range to 2135–2290 nm.
+- Examine the feature map.
+- Right-click a few pixels to examine why the wider range gives different results from `2200W`.
+
+**NB:** Widening the range may also include absorption features that are not of interest.
+
+---
+
+## *In CoreSpecViewer:* Downhole Feature Extractions
+
+Hole page:
+
+- Extract the custom feature (2135–2290 nm) from the profile.
+- Select the custom feature position dataset and click **Show**.
+- Set the resampling window to 0.05 m (5 cm).
+- Click **Iterative Operations → Features → Custom Feature** and use 2135–2290 nm.
+- Click **Interrogate Feature** and select the custom feature.
+
+Compare the results from both approaches and examine the spectra at different depths.
+
+---
+
+## *In CoreSpecViewer:* Downhole Feature Extractions
+
+Hole page:
+
+- Extract the following features from the profile:
+  - `2250W`
+  - `2320W`
+  - `2350W`
+- Examine the feature position graphs for all three.
+- Interrogate the profile features.
+
+Use your understanding of the absorption features from Part 2 to interpret changes downhole.
+
+---
+
+## *In CoreSpecViewer:* Mineral Mapping {.smaller}
+
+The following instructions use the `Demo4` collection from Part 2: Calcite [116], Dolomite [124], Chlorite [1055], Illite [969] and Montmorillonite [1007].
+
+Hole page:
+
+- In the profile controls, click **MinMap → Pearson →** `Demo4`.
+- Select the fractions dataset and click **Show**.
+- Click **MinMap – Define Range → Pearson → 2000 to 2600 →** `Demo4`.
+- Select the new fractions dataset and click **Show**.
+- Generate the downhole mineral map datasets (box-derived):
+  - Pearson mineral map.
+  - Pearson mineral map with the defined range.
+- Examine both box-derived fractions datasets.
+
+Compare the profile-derived and box-derived results for each wavelength range.
+
+---
+
+## *In CoreSpecViewer:* Mineral Mapping
+
+Hole page:
+
+- Double-click box 111.
+
+Visualise page:
+
+- Open the Pearson mineral map products from both the full and defined wavelength ranges.
+- Examine spectra in regions mapped as chlorite or illite.
+- Consider why the mineral maps differ.
+
+As with the single scan, examine the spectra before accepting the mineral identification.
+
+---
+
+## *In CoreSpecViewer:* Mineral Mapping {.smaller}
+
+Hole page:
+
+- In the profile controls, click **MinMap → SAM →** `Demo4`.
+- Select the fractions dataset and click **Show**.
+- Click **MinMap – Define Range → SAM → 2000 to 2600 →** `Demo4`.
+- Select the new fractions dataset and click **Show**.
+- Generate the downhole mineral map datasets (box-derived):
+  - SAM mineral map.
+  - SAM mineral map with the defined range.
+- Examine both box-derived fractions datasets.
+
+Compare the results using SAM with those obtained using Pearson correlation.
+
+---
+
+## Drillhole Interpretation: Take-aways {.smaller}
+
+- All of the single-scan interpretation take-aways apply to drillhole interpretation.
+- Profile generation and resampling reduce the amount of data, but can also obscure spatial variability and subtle spectral features.
+- The scale at which you interpret the data should reflect the geological question you are trying to answer.
+- Mineral map fractions reflect the output of the classification, not directly measured mineral abundances.
+- **Be wary of hyperspectral mineral maps, even if you know the exact methods used to produce them.**
+
+---
+
+## Full Day: Take-aways {.smaller}
+
+- Hyperspectral images are information-dense datasets and there are free tools available to explore them.
+- There is rarely a single operation that will give you a satisfactory geological interpretation of the data.
+- A combination of spectral analysis methods and geological knowledge is the best way to extract understanding from the data.
+- You now have a set of tools and techniques with which to explore hyperspectral datasets.
+- You will be working with geology you already have some knowledge of, rather than a training dataset selected for its interesting spectral responses.
+
+**Use the data to answer geological questions, and use your geological knowledge to help interpret the data.**

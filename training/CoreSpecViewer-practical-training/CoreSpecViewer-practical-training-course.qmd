@@ -30,7 +30,7 @@ if you want to follow along.
   
 Part three is a step by step guide for working with hyperspectral data at the full hole level in CoreSpecViewer.  
 
-*in production - coming soon*  
+[Launch slides](CoreSpecViewer-practical-training-part3.qmd)
   
 ### Data and licence
 
