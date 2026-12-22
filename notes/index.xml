@@ -9,8 +9,981 @@
 <link>https://russjas.github.io/notes/</link>
 <atom:link href="https://russjas.github.io/notes/index.xml" rel="self" type="application/rss+xml"/>
 <description>Short investigations, technical explanations, useful failures and things I wanted to work out.</description>
-<generator>quarto-1.11.9</generator>
-<lastBuildDate>Tue, 20 Oct 2026 00:00:00 GMT</lastBuildDate>
+<generator>quarto-1.11.10</generator>
+<lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Automated core box masking</title>
+  <dc:creator>Russell Rogers</dc:creator>
+  <link>https://russjas.github.io/notes/swir-masking.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<p>I wrote CoreSpecViewer so that geologists with no background in python could access, process and interpret hyperspectral core-scanning data. I think it works for this, and the few users I have spoken to find it very useful.</p>
+<p>There is still one aspect that is a manual grind - masking the box.</p>
+<section id="what-is-a-mask" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-a-mask">What is a mask?</h2>
+<p>In CoreSpecViewer, masking is one of the pre-processing steps, after cropping and before unwrapping. The mask is a two-dimensional array, with the spatial dimensions of the hyperspectral cube, where:</p>
+<ul>
+<li>0 (False) – keep the pixel.</li>
+<li>1 (True) – exclude the pixel.</li>
+</ul>
+<p>The obvious purpose of the mask is to exclude the things we have scanned that we aren’t interested in: the box, depth markers, bits of paper, the gaps between pieces of core, etc.</p>
+<p>There is a second purpose to my masks. CoreSpecViewer needs to identify the individual lanes of core in the box so it can unwrap them to a <a href="../training/CoreSpecViewer-concepts/CSV-concepts-index.html#unwrapping-and-depth-registration">continuous representation downhole</a>.</p>
+</section>
+<section id="my-previous-attempts" class="level2">
+<h2 class="anchored" data-anchor-id="my-previous-attempts">My previous attempts</h2>
+<p>Way back before CoreSpecViewer, when I was masking boxes without a GUI (and that was more of a grind!), I trained a Multi-Layer Perceptron (MLP) model on about 300 masked boxes of SWIR from my scanner. It was…fine. It masked core boxes, although a lot of manual tidying up was still required, but it really cut the grind. It did not work on MWIR data, so obviously I had to train a second model.</p>
+<p><strong>Model count 2:</strong> 1 SWIR, 1 MWIR</p>
+<p>Then my SWIR camera broke. After repair it was returned with a different calibration, all of the wavelengths had shifted by a few nm (how I discovered <em>that</em> is a tale of many headscratching results and tears before I read a header manually, and why CoreSpecViewer has the wavelength list as mandatory metadata). The SWIR model performance was severely degraded in the new calibration epoch, to the point that it was no longer useful. So, I trained a new model, for the new epoch, 600 boxes.</p>
+<p><strong>Model count 3:</strong> 1 SWIR (epoch 1), 1 SWIR (epoch 2), 1 MWIR</p>
+<p>This new model was pretty good, it was used in <a href="https://www.sciencedirect.com/science/article/pii/S0016706125001636">this paper</a>.</p>
+<p>So, I had 3 models that covered all my data, and minimised but did not eliminate manual intervention.<br>
+These models are strictly limited; one model per unique camera, per calibration epoch. This was not suitable for inclusion in CoreSpecViewer, a tool designed to be as flexible as possible.</p>
+<p>I left it there, it felt like the classic ML limit of transferability, and the performance wasnt amazing. Leaving them unreleased was no great loss, and CoreSpecViewer had so many manual masking tools it made up for it.</p>
+</section>
+<section id="a-new-hope" class="level2">
+<h2 class="anchored" data-anchor-id="a-new-hope">A new hope</h2>
+<p>A couple of CoreSpecViewer users from Conroy Gold and Natural Resource, Kevin McNulty and Alice Jordan, had found the masking grind too much. They had developed an ExtraTrees model that could predict the mask with very good results.</p>
+<section id="alice-and-kevins-model" class="level3">
+<h3 class="anchored" data-anchor-id="alice-and-kevins-model">Alice and Kevin’s model</h3>
+<p>In all of my previous models, I trained them on full continuum removed data - in hindsight, this was lazy and not the best!<br>
+The new model derives the input data in a multi-step process:</p>
+<ol type="1">
+<li><p><em>Spectral subsampling</em>. The smoothed reflectance and continuum-removed cubes are reduced to 64 bands by selecting evenly spaced native band indices. No interpolation or convolution is performed.</p></li>
+<li><p><em>Mean-normalised reflectance</em>. Each spectrum is divided by its mean reflectance, and 24 evenly distributed bands are selected. This captures the overall spectral shape independently of brightness.</p></li>
+<li><p><em>Continuum-removed reflectance</em>. The corresponding 24 bands are selected from the existing continuum-removed cube, providing information on absorption features independently of the continuum.</p></li>
+<li><p><em>Absorption indices</em>. Absorption depths at specific wavelengths are calculated and combined into four empirical indices for wood/paper, plastic, minerals and water.</p></li>
+<li><p><em>Brightness</em>. The natural logarithm of the mean reflectance provides a measure of absolute brightness, with a compressed dynamic range.</p></li>
+<li><p><em>Spatial context</em>. Neighbourhood means are calculated for the four absorption indices and log brightness, using 5 × 5 and 15 × 15 pixel windows. This produces ten features describing the surroundings of each pixel.</p></li>
+<li><p><em>Texture</em>. The local standard deviation of log brightness within a 5 × 5 pixel window provides a measure of spatial variability.</p></li>
+</ol>
+<p>This produces an input array of shape (x, y, 64), where the 64 features are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Input feature</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean-normalised reflectance</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td>Continuum-removed reflectance</td>
+<td>24</td>
+</tr>
+<tr class="odd">
+<td>Wood/paper absorption index</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Plastic absorption index</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Mineral absorption index</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Water absorption index</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Log brightness</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>5 × 5 neighbourhood means</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>15 × 15 neighbourhood means</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>5 × 5 brightness texture</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td>64</td>
+</tr>
+</tbody>
+</table>
+<p>All 64 features are concatenated and reshaped into a two-dimensional array of shape (n_pixels, 64), with each row representing a single pixel.</p>
+<p>The approach to feature engineering in the original application is rather nice. It uses a combination of spectral shape, continuum-removed spectra, band maths and a little bit of information about the pixels surrounding the pixel being classified.</p>
+<p>So I trained it up with a couple of hundred boxes and the results were impressive.</p>
+<p><strong>Model count 4:</strong> 1 SWIR (epoch 1), 1 SWIR (epoch 2), 1 MWIR, 1 SWIR (Conroy features)</p>
+<p>While the performance is improved over my original, second generation, MLP SWIR model, it shares some of the limitations - it is tied to a single camera, the wavelength subsampling strategy and the feature indices all assume a common grid.</p>
+</section>
+<section id="my-tweaks" class="level3">
+<h3 class="anchored" data-anchor-id="my-tweaks">My tweaks</h3>
+<p>I want to take a box that has been scanned on any SWIR range instrument, and, provided the instrument has sufficient wavelength coverage, be able to run the same model on it.</p>
+<p>So, new step 1:</p>
+<ol type="1">
+<li><em>Spectral convolution</em>. The smoothed reflectance cube is convolved onto a fixed grid of 64 evenly spaced bands between 1100 and 2400 nm, using a Gaussian kernel. This ensures consistent wavelength centres across different instruments.</li>
+</ol>
+<p>This gives a band spacing of ~20.6 nm. I convolve the reflectance data onto this grid, using a Gaussian response with a nominal FWHM of one grid interval. The weights are adjusted for unequal native band spacing and normalised.</p>
+<p>Putting the data onto known wavelengths isn’t quite the same thing as making the data from two different sensors equivalent. Their spectral resolution, radiometric calibration and spatial resolution might still be different. But it does mean that equivalent input channels to my model refer to the same part of the spectrum, no matter how many bands the original data had.</p>
+<p>There is also no great need for the spectral resolution I would want for mineral identification. We are trying to tell rock from not-rock.</p>
+<p>Step 2 is unchanged, but I have also tweaked step 3:</p>
+<ol start="3" type="1">
+<li>Continuum-removed reflectance. Continuum removal is performed on the 64-band convolved cube using CoreSpecViewer’s existing algorithm. The corresponding 24 bands are then selected.</li>
+</ol>
+</section>
+<section id="the-features" class="level3">
+<h3 class="anchored" data-anchor-id="the-features">The features</h3>
+<p>The input to the model has 64 features per pixel. The fact that this is also the number of bands in the convolved cube is coincidental.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th style="text-align: right;">Number</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean-normalised reflectance</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="even">
+<td>Continuum-removed reflectance</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
+<td>Log mean reflectance (brightness)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>Band-depth indices</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>Neighbourhood means (5 × 5 and 15 × 15 windows)</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>Local brightness texture (5 × 5 window)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>64</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The first 24 features are samples of the convolved reflectance spectrum divided by its mean. A dark piece of rock and a bright piece of the same rock can have much the same spectral shape. This gets that shape into the model, with the brightness of the rock provided as a separate feature.</p>
+<p>The next 24 features are drawn from the continuum-removed spectrum. I do the continuum removal on all 64 bands, using the existing CoreSpecViewer continuum-removal code, and <em>then</em> take 24 evenly distributed band indices. No need to convolve the normalised data again.</p>
+<p>Why supply both? Continuum removal does a good job of isolating absorptions, but the normalisation also removes information that may be useful for telling rock from other materials. The broad shape and slope of a reflectance spectrum may be very useful indeed for this particular problem.</p>
+<p>Then there are a few bits of band maths. The absorption depth at a given wavelength is calculated relative to a linear continuum between two shoulders:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AD%20=%201%20-%20%5Cfrac%7BR_C%7D%7B(1-t)R_L+tR_R%7D,%0A%5Cqquad%20t%20=%20%5Cfrac%7B%5Clambda_C-%5Clambda_L%7D%7B%5Clambda_R-%5Clambda_L%7D%0A"></p>
+<p>The reflectances are taken from the closest available bands on the model grid. In the actual implementation I limit the denominator to a small positive value and clip the depths to between -0.5 and 1.</p>
+<p>Writing the depth function as <code>D(left, centre, right)</code> (all wavelengths in nm), the four indices are:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">wood <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.minimum(</span>
+<span id="cb1-2">    D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1840</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1930</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2040</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>,</span>
+<span id="cb1-3">    D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2040</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2100</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2160</span>)</span>
+<span id="cb1-4">)</span>
+<span id="cb1-5"></span>
+<span id="cb1-6">plastic <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.minimum(</span>
+<span id="cb1-7">    D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1680</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1730</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1790</span>),</span>
+<span id="cb1-8">    D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2260</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2310</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2370</span>)</span>
+<span id="cb1-9">)</span>
+<span id="cb1-10"></span>
+<span id="cb1-11">mineral <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.maximum(</span>
+<span id="cb1-12">    D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2150</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2205</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2245</span>),</span>
+<span id="cb1-13">    D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2280</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2335</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2385</span>)</span>
+<span id="cb1-14">)</span>
+<span id="cb1-15"></span>
+<span id="cb1-16">water <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> D(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1850</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1915</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1990</span>)</span></code></pre></div></div>
+<p>The wood and plastic indices are attempting to provide some information about materials that a core box and some of its accoutrements may be made of, rather than relying on an algorithm to discover all of that information for itself. The mineral index picks up absorptions in the general regions of Al-OH and carbonate/Mg-OH features. The water index is a broad measure of an absorption around 1900 nm.</p>
+<p>The <code>minimum</code> of two depths requires both to be substantial for the index to be large; the <code>maximum</code> allows either one to be substantial.</p>
+<p>These are <em>indices</em>. I would not use the wood index to produce a map of wood or the mineral index to produce a map of minerals. Mineral spectra can, of course, also have absorptions in the regions of the wood and plastic indices.</p>
+<p>Finally we get to the spatial information. For each of the five maps (log brightness and the four indices), the means in a 5 × 5 and a 15 × 15 pixel window provide another ten features. The local standard deviation of log brightness provides a measure of texture.</p>
+<p>This means that we aren’t just providing the spectrum of an individual pixel. If a pixel is a little different spectrally from the pixels surrounding it, then we retain some information about what those surrounding pixels are like.</p>
+<p>It is not, however, a model of the geometry of a core box. It knows nothing of a run of core, the number of runs in a box, or the order in which the core should be unwrapped. The spatial context is also defined in <em>pixels</em> and not in mm.</p>
+</section>
+<section id="training-a-model" class="level3">
+<h3 class="anchored" data-anchor-id="training-a-model">Training a model</h3>
+<p>So the function that makes the input to the model looks like this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> swir_model_input(reflectance, bands, n_bands<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">64</span>,</span>
+<span id="cb2-2">                     wvl_min<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1100</span>, wvl_max<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2400</span>):</span>
+<span id="cb2-3">    ...</span></code></pre></div></div>
+<p>For a 1300 × 180 pixel core box, the output is a float32 array of shape (234000, 64). The mask is a boolean array of shape (1300, 180).</p>
+<p>In terms of what we actually need to do to train an ExtraTrees model, this is remarkably straightforward:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.ensemble <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> ExtraTreesClassifier</span>
+<span id="cb3-2"></span>
+<span id="cb3-3">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> swir_model_input(reflectance, bands)</span>
+<span id="cb3-4">y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> mask.ravel()</span>
+<span id="cb3-5"></span>
+<span id="cb3-6">model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ExtraTreesClassifier(</span>
+<span id="cb3-7">    n_estimators<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">80</span>,</span>
+<span id="cb3-8">    min_samples_leaf<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb3-9">    max_features<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sqrt"</span>,</span>
+<span id="cb3-10">    class_weight<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"balanced"</span>,</span>
+<span id="cb3-11">    random_state<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>,</span>
+<span id="cb3-12">    n_jobs<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb3-13">)</span>
+<span id="cb3-14"></span>
+<span id="cb3-15">model.fit(X, y)</span></code></pre></div></div>
+<p>Here I have used a single box for illustration. <code>X</code> for the real training run will be assembled from a lot of boxes. The reflectance input is the smoothed reflectance, with the pixels I am trying to predict still present.</p>
+<p>And for another box:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1">X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> swir_model_input(reflectance, bands)</span>
+<span id="cb4-2">probability <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> model.predict_proba(X)[:, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb4-3">probability <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> probability.reshape(reflectance.shape[:<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>])</span>
+<span id="cb4-4">predicted_mask <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> probability <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span></span></code></pre></div></div>
+<p>There are no geological classes involved in this. The target variable is just the mask.</p>
+<p><strong>Model count 5:</strong> 1 SWIR (epoch 1), 1 SWIR (epoch 2), 1 MWIR, 1 SWIR (Conroy features), 1 SWIR (Conroy features, tweaked)</p>
+</section>
+</section>
+<section id="how-much-data-do-i-need-to-train-this" class="level2">
+<h2 class="anchored" data-anchor-id="how-much-data-do-i-need-to-train-this">How much data do I need to train this?</h2>
+<p>One of the main reasons my first models were MLP rather than any other model, was the <code>partial_fit()</code> api. Core scans are big, <a href="notes/hyperspectra-data-big.qmd">I wrote about it</a>, and RAM is precious.</p>
+<p>ExtraTrees does not have this option; by default, every <code>fit()</code> call creates a new forest. There is a <code>warm_start</code> option that adds new trees, but it never updates the existing ones, and the model grows each time. So I want to maximise the value of the training data in one shot.</p>
+<p>However, as with the philosophy of CoreSpecViewer itself, I can spend disk to make the experiment more manageable.</p>
+<p>I went through the masked holes I had in CoreSpecViewer, generated the entire feature matrix for each box and wrote it to disk, along with the mask.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Training data inventory</th>
+<th style="text-align: right;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hole IDs</td>
+<td style="text-align: right;">87</td>
+</tr>
+<tr class="even">
+<td>Boxes</td>
+<td style="text-align: right;">2,532</td>
+</tr>
+<tr class="odd">
+<td>Derived feature data on disk</td>
+<td style="text-align: right;">~115 GB</td>
+</tr>
+</tbody>
+</table>
+<p>115 GB. Just to train a binary classifier!</p>
+<p>Obviously, I cannot read 115 GB into RAM, but do I need to? The next pixel along a piece of core is likely to have very similar characteristics to the one I have already sampled.</p>
+<p>The advantage of doing the expensive bit (making the features) once is that I can now investigate how much data I need, and which data I need, without going back to the hyperspectral images for every experiment.</p>
+<section id="allocation-of-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="allocation-of-the-data">Allocation of the data</h3>
+<p>I divided the data at the hole level, rather than randomly splitting the population of pixels into a training and test dataset. To my mind, a test of the ability to mask pixels in a box from which I have already supplied thousands of neighbouring pixels to the model is not a particularly interesting test.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">Holes</th>
+<th style="text-align: right;">Boxes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">1,896</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">230</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">406</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td style="text-align: right;"><strong>2,532</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All the training and validation data are from the GSI.</p>
+<p>I take 2000 candidate training pixels per box, from which I make smaller training datasets, and 3000 pixels per box for both validation and testing. I also limit the number of training pixels from any individual hole – one or two of the holes would otherwise have a disproportionate influence on the model.</p>
+<p>In my baseline experiment I use up to 1000 pixels per box and 50,000 per hole, giving me 1,308,415 training pixels.</p>
+</section>
+<section id="what-constitutes-a-good-model" class="level3">
+<h3 class="anchored" data-anchor-id="what-constitutes-a-good-model">What constitutes a good model?</h3>
+<p>The fraction of all pixels that the model gets right is not a terribly useful metric in isolation. If 80% of a cropped box is core, then a model which doesn’t mask a single pixel has an accuracy of 80%!</p>
+<p>I am interested in the proportion of manually unmasked pixels that are retained (core recall), and the proportion of manually masked pixels that are masked (mask recall). Balanced accuracy is the mean of the two:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0ABA%20=%20%5Cfrac%7B%5Ctext%7Bcore%20recall%7D%20+%20%5Ctext%7Bmask%20recall%7D%7D%7B2%7D%0A"></p>
+<p>Mask intersection over union (IoU) is the intersection of the predicted and manual masks as a fraction of their union, considering the masked class only.</p>
+<p>For selection of the models I calculate balanced accuracy for each validation hole separately and take the mean of these scores. Otherwise, a very good result on a very large hole could completely obscure a poor result on a short one.</p>
+</section>
+</section>
+<section id="the-experiments" class="level2">
+<h2 class="anchored" data-anchor-id="the-experiments">The experiments</h2>
+<section id="extratrees" class="level3">
+<h3 class="anchored" data-anchor-id="extratrees">ExtraTrees</h3>
+<p>One of the considerations when adding a trained model to CoreSpecViewer is the size of the model I have to distribute. The models are not especially slow to train, much to my surprise, but the size of the unrestricted ExtraTrees models is a bit of an issue.</p>
+<p>The first three experiments use the same model parameters (80 trees, no limit on the number of leaves), on varying amounts of training data. The next four experiments use the baseline training dataset and limit the number of leaves per tree.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Training pixels</th>
+<th style="text-align: right;">Max. leaves per tree</th>
+<th style="text-align: right;">Fit time (s)</th>
+<th style="text-align: right;">Model (MB)</th>
+<th style="text-align: right;">Validation mean hole BA (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">653,908</td>
+<td style="text-align: right;">Unlimited</td>
+<td style="text-align: right;">14.1</td>
+<td style="text-align: right;">794.94</td>
+<td style="text-align: right;">92.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,308,415</td>
+<td style="text-align: right;">Unlimited</td>
+<td style="text-align: right;">26.7</td>
+<td style="text-align: right;">1543.37</td>
+<td style="text-align: right;">92.58</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,617,429</td>
+<td style="text-align: right;">Unlimited</td>
+<td style="text-align: right;">74.5</td>
+<td style="text-align: right;">2919.80</td>
+<td style="text-align: right;">92.60</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,308,415</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">22.2</td>
+<td style="text-align: right;">23.59</td>
+<td style="text-align: right;">92.31</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,308,415</td>
+<td style="text-align: right;">2048</td>
+<td style="text-align: right;">24.1</td>
+<td style="text-align: right;">36.70</td>
+<td style="text-align: right;">92.40</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,308,415</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">25.0</td>
+<td style="text-align: right;">62.92</td>
+<td style="text-align: right;">92.48</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,308,415</td>
+<td style="text-align: right;">8192</td>
+<td style="text-align: right;">26.6</td>
+<td style="text-align: right;">115.34</td>
+<td style="text-align: right;">92.51</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model count 12!</strong></p>
+<p>Increasing the amount of training data by a factor of four does almost nothing for performance on the validation dataset, but takes the model from ~800 MB to nearly 3 GB.</p>
+<p>Limiting ExtraTrees to 1024 leaves per tree makes a model which is 65 times smaller than the baseline, for a reduction in mean hole balanced accuracy of 0.27 percentage points.</p>
+<p>There are ~19 million tree nodes in the baseline model and 163,760 in the smaller model. All of those additional nodes bought me remarkably little on the validation data.</p>
+<p>For a new button in CoreSpecViewer, I would much rather distribute a 24 MB model than a 1.5 GB model. These are sizes of the serialised models on disk, not their measured memory footprints.</p>
+</section>
+<section id="what-about-the-geology" class="level3">
+<h3 class="anchored" data-anchor-id="what-about-the-geology">What about the geology?</h3>
+<p>I have grouped the holes in the GSI training dataset into a predominantly siliciclastic group from the southeast and a carbonate group. These are broad groupings for the purposes of this experiment, not lithological classifications of each pixel.</p>
+<p>Is the model learning something about the geology on which it is trained?</p>
+<p>I trained models on just the carbonate dataset and on just the siliciclastic dataset, using the unrestricted ExtraTrees and baseline MLP parameters. The following are the pooled balanced accuracies on the two groups of validation data.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Training geology</th>
+<th style="text-align: right;">Training holes</th>
+<th style="text-align: right;">Carbonate BA (%)</th>
+<th style="text-align: right;">SE SILIC BA (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ExtraTrees</td>
+<td>All</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">87.35</td>
+<td style="text-align: right;">93.65</td>
+</tr>
+<tr class="even">
+<td>ExtraTrees</td>
+<td>Carbonates</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">86.64</td>
+<td style="text-align: right;">91.70</td>
+</tr>
+<tr class="odd">
+<td>ExtraTrees</td>
+<td>Siliciclastics</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">87.42</td>
+<td style="text-align: right;">93.68</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model count 14!</strong></p>
+<p>It is encouraging that the carbonate-trained models do as well as they do on the siliciclastic dataset, having only seen two holes. And the carbonate holes make very little difference to the performance of ExtraTrees on this particular validation set.</p>
+<p>There is a rather large imbalance in the amount and diversity of training data here (2 holes vs 65). This is not a controlled experiment in transferring a model between contrasting geologies. But it is a useful sanity check that the model is not simply identifying the characteristic spectra of one particular group of rocks and masking everything else.</p>
+</section>
+</section>
+<section id="so-how-good-is-the-distributable-model" class="level2">
+<h2 class="anchored" data-anchor-id="so-how-good-is-the-distributable-model">So, how good is the distributable model?</h2>
+<p>On 1,218,000 sampled pixels from the 406 boxes that weren’t used for training or validation:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th style="text-align: right;">ExtraTrees (1024 leaves)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accuracy (%)</td>
+<td style="text-align: right;">92.82</td>
+</tr>
+<tr class="even">
+<td>Balanced accuracy (%)</td>
+<td style="text-align: right;">86.64</td>
+</tr>
+<tr class="odd">
+<td>Core recall (%)</td>
+<td style="text-align: right;">98.80</td>
+</tr>
+<tr class="even">
+<td>Mask recall (%)</td>
+<td style="text-align: right;">74.48</td>
+</tr>
+<tr class="odd">
+<td>Mask IoU (%)</td>
+<td style="text-align: right;">71.84</td>
+</tr>
+<tr class="even">
+<td>Mean hole balanced accuracy (%)</td>
+<td style="text-align: right;">83.53</td>
+</tr>
+<tr class="odd">
+<td>Model size (MB)</td>
+<td style="text-align: right;">23.59</td>
+</tr>
+</tbody>
+</table>
+<p>The model is conservative about masking pixels: it retains nearly all the pixels I said should be retained, but is leaving behind some of the pixels I said should be masked.</p>
+<section id="why-is-the-test-score-lower" class="level3">
+<h3 class="anchored" data-anchor-id="why-is-the-test-score-lower">Why is the test score lower?</h3>
+<p>The same model had a mean hole balanced accuracy of 92.31% on the validation holes. On the test holes it is 83.53%. That is a drop of nearly nine percentage points, and it makes the 0.27 points I gave up by limiting the trees look rather trivial!</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Holes</th>
+<th style="text-align: right;">Number</th>
+<th style="text-align: right;">Boxes</th>
+<th style="text-align: right;">Core recall (%)</th>
+<th style="text-align: right;">Mask recall (%)</th>
+<th style="text-align: right;">Mean hole BA (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>All validation</strong></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">96.6</td>
+<td style="text-align: right;">86.0</td>
+<td style="text-align: right;">92.3</td>
+</tr>
+<tr class="even">
+<td><strong>All test</strong></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">406</td>
+<td style="text-align: right;">98.8</td>
+<td style="text-align: right;">74.5</td>
+<td style="text-align: right;">83.5</td>
+</tr>
+<tr class="odd">
+<td>Test: Castlemine (carbonate)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">208</td>
+<td style="text-align: right;">99.2</td>
+<td style="text-align: right;">85.6</td>
+<td style="text-align: right;">92.4</td>
+</tr>
+<tr class="even">
+<td>Test: GSI_19-69 (SE SILIC)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">99.2</td>
+<td style="text-align: right;">69.0</td>
+<td style="text-align: right;">84.1</td>
+</tr>
+<tr class="odd">
+<td>Test: WLK (SE SILIC)</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">98.1</td>
+<td style="text-align: right;">66.0</td>
+<td style="text-align: right;">81.8</td>
+</tr>
+<tr class="even">
+<td>Test: other instruments</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">85.9</td>
+<td style="text-align: right;">86.4</td>
+<td style="text-align: right;">84.0</td>
+</tr>
+</tbody>
+</table>
+<p><em>Recalls are pooled over all sampled pixels in each row.</em></p>
+<p>The model isn’t throwing away more core. Pooled core recall is actually higher on the test holes. The drop is in mask recall: more of what I masked by hand has been left in.</p>
+<p>Much of that comes from one set of holes. The six WLK holes are only 90 of the 406 boxes, but every hole counts equally in the mean, so they make up 60% of the headline score. They also contain half of all the missed mask pixels in the GSI test data. They aren’t the whole story, as GSI_19-69 has a similarly low mask recall.</p>
+<p>It isn’t simply the geology either. On validation, the siliciclastic holes scored better than the carbonates (93.5% against 86.6% pooled balanced accuracy). On test it is the other way around (82.9% against 92.4%). With so few holes in each group, which holes land in which split matters more than the broad rock type.</p>
+<p>No WLK holes were used in training, but nor were any from the hole series I used for validation, so that can’t be the full explanation. I have a suspicion about what is, and I will come back to it below.</p>
+<p>So which number should you believe? I would take the test score as the more cautious guide to a new hole, but the range is more useful than either average: from 78.5% to 92.4% across the GSI test holes. On most of them, expect to keep your core and still have some masking to do.</p>
+</section>
+<section id="other-instruments" class="level3">
+<h3 class="anchored" data-anchor-id="other-instruments">Other instruments?</h3>
+<p>I happen to have a few boxes scanned on other cameras, some of the public Alberta data scanned on the same model of camera as mine, a box from NGU scanned on a VNIR-SWIR Fenix camera, an anonymous box scanned on an anonymous Fenix, and an anonymous box scanned on an anonymous Hyspex camera (SWIR range).</p>
+<div class="quarto-layout-panel" data-layout-nrow="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/alberta_im.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="False Colour image Alberta core box"><img src="https://russjas.github.io/notes/masking_ims/alberta_im.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="False Colour image Alberta core box"></a></p>
+</figure>
+</div>
+<figcaption>False Colour image Alberta core box</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/alberta_actual.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Manual mask"><img src="https://russjas.github.io/notes/masking_ims/alberta_actual.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Manual mask"></a></p>
+</figure>
+</div>
+<figcaption>Manual mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/alberta_predict.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Predicted mask"><img src="https://russjas.github.io/notes/masking_ims/alberta_predict.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Predicted mask"></a></p>
+</figure>
+</div>
+<figcaption>Predicted mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>The Alberta data are particularly interesting. Across the seven boxes, core recall is considerably worse than on my own data (84.7%), but mask recall is very good (92.7%). The boxes are cardboard, and the overwhelming majority of the training data were wooden boxes, but the model masks the cardboard well. It is the core it struggles with, particularly at the edges of the lanes. I don’t know why yet</p>
+<div class="quarto-layout-panel" data-layout-nrow="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/NGU_im.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="False Colour image NGU core box"><img src="https://russjas.github.io/notes/masking_ims/NGU_im.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="False Colour image NGU core box"></a></p>
+</figure>
+</div>
+<figcaption>False Colour image NGU core box</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/NGU_actual.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Manual mask"><img src="https://russjas.github.io/notes/masking_ims/NGU_actual.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Manual mask"></a></p>
+</figure>
+</div>
+<figcaption>Manual mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/NGU_predict.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Predicted mask"><img src="https://russjas.github.io/notes/masking_ims/NGU_predict.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Predicted mask"></a></p>
+</figure>
+</div>
+<figcaption>Predicted mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>The NGU data was acquired on a very different instrument to the training data, a Specim Fenix camera, but the mask has performed reasonaly well. I would be quite happy with this result as a start, even though the original mask is very conservative.</p>
+<div class="quarto-layout-panel" data-layout-nrow="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/anon_im.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="False Colour image anonymous core box"><img src="https://russjas.github.io/notes/masking_ims/anon_im.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="False Colour image anonymous core box"></a></p>
+</figure>
+</div>
+<figcaption>False Colour image anonymous core box</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/anon_actual.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Actual mask, training/test data"><img src="https://russjas.github.io/notes/masking_ims/anon_actual.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Actual mask, training/test data"></a></p>
+</figure>
+</div>
+<figcaption>Actual mask, training/test data</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/anon_predict.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Predicted mask"><img src="https://russjas.github.io/notes/masking_ims/anon_predict.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Predicted mask"></a></p>
+</figure>
+</div>
+<figcaption>Predicted mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>This anonymous box was scanned on a different Specim Fenix to the NGU data, and has cardboard box. The mask is not anywhere near as immediately useful, but is again a fair starting point.</p>
+<div class="quarto-layout-panel" data-layout-nrow="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/anon2_im.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="False Colour image second anonymous core box"><img src="https://russjas.github.io/notes/masking_ims/anon2_im.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="False Colour image second anonymous core box"></a></p>
+</figure>
+</div>
+<figcaption>False Colour image second anonymous core box</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/anon2_actual.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Manual mask"><img src="https://russjas.github.io/notes/masking_ims/anon2_actual.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Manual mask"></a></p>
+</figure>
+</div>
+<figcaption>Manual mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/anon2_predict.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Predicted mask"><img src="https://russjas.github.io/notes/masking_ims/anon2_predict.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Predicted mask"></a></p>
+</figure>
+</div>
+<figcaption>Predicted mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>This second anonymous box is the toughest test of the lot. It was scanned on Hyspex camera, a different manufacturer to all other data seen here, and the box material is again cardboard. This test, the model failed, even without the actual mask available.</p>
+<p>So, have I solved the transferability problem that I encountered with my original models? Clearly not. I have removed the dependence on native wavelength sampling, but there are clearly other characteristics of the data that influence the performance of the model.</p>
+<p>What is encouraging is that I can <em>sometimes</em> get a reasonable mask from an instrument that has not contributed any data to the training of the model. That is a considerable improvement on my previous experience, where a change in calibration of the <em>same</em> instrument rendered my model largely useless.</p>
+<p>Eight scored boxes from other instruments, plus two anonymous ones to look at, is of course a ridiculously small test dataset. I would like to revisit this if and as I get access to more data from different scanning facilities.</p>
+</section>
+<section id="are-those-really-errors" class="level3">
+<h3 class="anchored" data-anchor-id="are-those-really-errors">Are those really errors?</h3>
+<p>For the GSI portion of the test data, the numbers of incorrectly classified sampled pixels are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Error relative to the manual mask</th>
+<th style="text-align: right;">ExtraTrees</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Masked pixels that should have been retained</td>
+<td style="text-align: right;">9,138</td>
+</tr>
+<tr class="even">
+<td>Retained pixels that should have been masked</td>
+<td style="text-align: right;">75,026</td>
+</tr>
+</tbody>
+</table>
+<p>Now, the training data was not constructed as training data. It is a by product of processing the holes for my own geological projects. So the masks serve more than as just a material discriminator, they also inform the geometry used for unwrapping and depth registration.</p>
+<div class="quarto-layout-panel" data-layout-nrow="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/wlk_7_4_im.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="False Colour image of core box"><img src="https://russjas.github.io/notes/masking_ims/wlk_7_4_im.png" class="img-fluid figure-img" alt="False Colour image of core box"></a></p>
+<figcaption>False Colour image of core box</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/wlk_7_4_training mask.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Manual mask"><img src="https://russjas.github.io/notes/masking_ims/wlk_7_4_training mask.png" class="img-fluid figure-img" alt="Manual mask"></a></p>
+<figcaption>Manual mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="masking_ims/wlk_7_4_predicted mask.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Predicted mask"><img src="https://russjas.github.io/notes/masking_ims/wlk_7_4_predicted mask.png" class="img-fluid figure-img" alt="Predicted mask"></a></p>
+<figcaption>Predicted mask</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>The images above illustrate that the <em>actual</em> mask is also required to carry the geometrical information. This box is from WLK_7, the lowest-scoring hole in the whole test set. I masked around the individual fragments; the model has mostly kept the whole run. The WLK holes don’t have an unusual amount of masking (41% of pixels, against 39% in the siliciclastic validation holes), so the difference may be in <em>what</em> I masked rather than how much.</p>
+<p>My suspicion is that some of the relatively poor mask recall is the model retaining actual rock that I masked for a spatial reason. This is particularly pertinent to masks on very broken core. That is a hypothesis, not a result of this experiment: to quantify it I would have to distinguish various <em>reasons</em> for masking pixels, and compare the errors against those.</p>
+<p>I could create a second population of masks which exclude only non-rock material, and use that to train and evaluate a model of material discrimination. But I have absolutely no incentive to spend my time doing that. The masks I need to make in the course of my work are the masks which are required for CoreSpecViewer to work, not masks for benchmarking a classifier.</p>
+<p>And I am trying to reduce the amount of time I spend masking core!</p>
+</section>
+</section>
+<section id="what-goes-into-corespecviewer" class="level2">
+<h2 class="anchored" data-anchor-id="what-goes-into-corespecviewer">What goes into CoreSpecViewer?</h2>
+<p>The 1024-leaf ExtraTrees model.</p>
+<p>Of all the models I have trained over the last few years to mask core boxes, this is the first that I am happy to include in CoreSpecViewer. The performance is good, the model is a manageable size (~24 MB), and I am no longer tied to a particular camera or calibration epoch in the construction of the input data.</p>
+<p>I also rather like that the model is conservative about masking pixels.I would prefer an initial mask that retains a little too much material to one that has excluded spectra from the core that I might want to interrogate. The downside is that material left between two runs can join them together, so manual intervention is still required before unwrapping</p>
+<p>Neither error is harmless (retaining bits of the box can do wonderful things to your mineral maps and downhole statistics!), but I am going to check the masks before unwrapping anyway.</p>
+<p>From a development point of view, what was needed was:</p>
+<ul>
+<li>A serialised fitted model in the <code>resources</code> folder.</li>
+<li>An additional dependency, scikit-learn. It has to be exactly version 1.9.0, or the button won’t work.</li>
+<li>The feature extraction, loading and prediction functions, with a check for sufficient wavelength coverage.</li>
+<li>A button in the existing mask tools.</li>
+</ul>
+<p>There is no training mechanism in the interface, and I have made no change to the meaning of the mask or what CoreSpecViewer does with it.</p>
+<p>The button is <strong>Predict mask</strong>, not “Mask hole perfectly”. It provides a starting point for the manual masking process. Hopefully a good one.</p>
+<p>This is an application of machine learning I am rather comfortable with in CoreSpecViewer. I have an abundance of training data as a by-product of my normal work, the result is readily evaluated by the user, and the existing masking tools can be used to correct the prediction.</p>
+<p>The metric that really matters to me, and one that I haven’t measured yet, is how much less time I will spend masking core boxes.</p>
+</section>
+<section id="and-cropping" class="level2">
+<h2 class="anchored" data-anchor-id="and-cropping">And cropping?</h2>
+<p>Alice and Kevin’s application also has a rather interesting approach to cropping.</p>
+<p>Again, it uses an ExtraTrees classifier, this time trained to discriminate between pixels inside and outside previously accepted crop rectangles. The predictions are used in conjunction with some geometrical and spectral information to determine the extent of the crop.</p>
+<p>I thought I might try much the same exercise for cropping, but I don’t retain the uncropped cubes as part of my processed dataset. One of the great advantages of the masking exercise was that I already had 2,532 examples of the task I wanted to automate. Creating an equivalent dataset for cropping would be a considerable undertaking.</p>
+<p>And, unlike masking, manual cropping takes very little of my time.</p>
+<p>Manual cropping is grand.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p><strong>Final Model count:</strong> 1 (I haven’t trained the MWIR model yet!)</p>
+<p>I have now trained quite a few models to do what is, ostensibly, a very simple task!</p>
+<p>The most interesting aspect of this work, to me, is how much thought has gone into what we supply to the model. Alice and Kevin’s approach to feature engineering is considerably more considered than that of my original models, andmy modifications to it mean the same model can at least be run on data from different SWIR instruments, with mixed results so far.</p>
+<p>We haven’t solved the transferability problem entirely, nor have we solved the problem of differentiating between the material in a pixel and the spatial function of that pixel in a CoreSpecViewer mask.</p>
+<p>But I don’t need to solve either of those problems entirely to make a useful addition to the software.</p>
+<p>I need to spend less time masking core boxes.</p>
+<p><a href="https://github.com/Russjas/CoreSpecViewer">CoreSpecViewer</a> – source code and releases.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>hyperspectral</category>
+  <category>core scanning</category>
+  <category>CoreSpecViewer</category>
+  <category>machine learning</category>
+  <guid>https://russjas.github.io/notes/swir-masking.html</guid>
+  <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+</item>
 <item>
   <title>So how good is Tetracorder for core? - Part 2</title>
   <dc:creator>Russell Rogers</dc:creator>
