@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://russjas.github.io/index.html</loc>
-    <lastmod>2026-12-22T15:01:50.870Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/notes/hyperspectral-made-easy.html</loc>
-    <lastmod>2026-12-22T15:01:50.871Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/notes/Tetra-CORE-der.html</loc>
-    <lastmod>2026-12-22T15:01:50.870Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/notes/swir-masking.html</loc>
-    <lastmod>2026-12-22T15:01:50.893Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-course.html</loc>
-    <lastmod>2026-12-22T15:01:50.929Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-part3.html</loc>
-    <lastmod>2026-12-22T15:01:50.930Z</lastmod>
-  </url>
-  <url>
     <loc>https://russjas.github.io/training/index.html</loc>
-    <lastmod>2026-12-22T15:01:50.941Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/software/index.html</loc>
-    <lastmod>2026-12-22T15:01:50.921Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/training/CoreSpecViewer-concepts/CSV-concepts-index.html</loc>
-    <lastmod>2026-12-22T15:01:50.924Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-part2.html</loc>
-    <lastmod>2026-12-22T15:01:50.930Z</lastmod>
+    <lastmod>2026-12-25T14:41:22.721Z</lastmod>
   </url>
   <url>
     <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-part1.html</loc>
-    <lastmod>2026-12-22T15:01:50.930Z</lastmod>
+    <lastmod>2026-12-25T14:41:22.711Z</lastmod>
   </url>
   <url>
-    <loc>https://russjas.github.io/notes/tetracorder_part2_writeup.html</loc>
-    <lastmod>2026-12-22T15:01:50.913Z</lastmod>
+    <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-part3.html</loc>
+    <lastmod>2026-12-25T14:41:22.711Z</lastmod>
   </url>
   <url>
-    <loc>https://russjas.github.io/notes/hyperspectra-data-big.html</loc>
-    <lastmod>2026-12-22T15:01:50.870Z</lastmod>
-  </url>
-  <url>
-    <loc>https://russjas.github.io/notes/tet-good-or-not.html</loc>
-    <lastmod>2026-12-22T15:01:50.901Z</lastmod>
+    <loc>https://russjas.github.io/index.html</loc>
+    <lastmod>2026-12-25T14:41:22.651Z</lastmod>
   </url>
   <url>
     <loc>https://russjas.github.io/notes/index.html</loc>
-    <lastmod>2026-12-22T15:01:50.871Z</lastmod>
+    <lastmod>2026-12-25T14:41:22.652Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/notes/tetracorder_part2_writeup.html</loc>
+    <lastmod>2026-12-25T14:41:22.695Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/notes/hyperspectral-made-easy.html</loc>
+    <lastmod>2026-12-25T14:41:22.652Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/notes/hyperspectra-data-big.html</loc>
+    <lastmod>2026-12-25T14:41:22.651Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/notes/tet-good-or-not.html</loc>
+    <lastmod>2026-12-25T14:41:22.683Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/notes/swir-masking.html</loc>
+    <lastmod>2026-12-25T14:41:22.675Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/notes/Tetra-CORE-der.html</loc>
+    <lastmod>2026-12-25T14:41:22.651Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/software/index.html</loc>
+    <lastmod>2026-12-25T14:41:22.702Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-course.html</loc>
+    <lastmod>2026-12-25T14:41:22.710Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/training/CoreSpecViewer-practical-training/CoreSpecViewer-practical-training-part2.html</loc>
+    <lastmod>2026-12-25T14:41:22.711Z</lastmod>
+  </url>
+  <url>
+    <loc>https://russjas.github.io/training/CoreSpecViewer-concepts/CSV-concepts-index.html</loc>
+    <lastmod>2026-12-25T14:41:22.704Z</lastmod>
   </url>
 </urlset>
